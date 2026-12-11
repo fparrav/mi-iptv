@@ -312,6 +312,41 @@ def is_placeholder(channel: Channel) -> bool:
     return False
 
 
+def filter_dead_hosts(
+    channels: list[Channel],
+    dead_hosts: list[str],
+    dead_urls: list[str] = None,
+) -> list[Channel]:
+    """Drop channels whose stream URL points at a known-dead host or URL.
+
+    Some sources keep listing mirrors that return 403/timeouts (e.g. the
+    iptv-org mirror at 15.204.246.24). Hosts listed in the config's
+    ``dead_hosts`` are removed here so they never reach the playlist.
+    ``dead_urls`` removes individual dead stream URLs (compared after
+    normalize_url, so query strings are ignored), for cases where the
+    host also serves working channels.
+    """
+    dead = {h.strip().lower() for h in dead_hosts if h.strip()}
+    dead_normalized = {normalize_url(u) for u in (dead_urls or []) if u.strip()}
+    if not dead and not dead_normalized:
+        return channels
+    kept, removed = [], 0
+    for ch in channels:
+        host = (urlparse(ch.url).hostname or "").lower() if ch.url else ""
+        if host in dead or normalize_url(ch.url) in dead_normalized:
+            removed += 1
+        else:
+            kept.append(ch)
+    if removed:
+        parts = []
+        if dead:
+            parts.append(f"hosts: {', '.join(sorted(dead))}")
+        if dead_normalized:
+            parts.append(f"urls: {len(dead_normalized)}")
+        print(f"Removed {removed} channels on dead entries ({'; '.join(parts)})")
+    return kept
+
+
 def normalize_url(url: str) -> str:
     """Normalize a stream URL for deduplication (scheme+host+path, no query)."""
     if not url:
@@ -531,6 +566,13 @@ def main():
             )
             ch.channel_id = compute_channel_id(ch, epg_mapping)
             all_channels.append(ch)
+
+    # Drop channels on known-dead hosts/urls (config: dead_hosts, dead_urls)
+    all_channels = filter_dead_hosts(
+        all_channels,
+        config.get("dead_hosts", []),
+        config.get("dead_urls", []),
+    )
 
     # Deduplicate
     all_channels = deduplicate(all_channels)

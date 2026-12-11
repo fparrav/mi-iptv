@@ -33,6 +33,10 @@
   ],
   "default_country": "CL",
   "enabled_groups": ["all"],
+  "dead_hosts": ["15.204.246.24"],
+  "dead_urls": [
+    "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL"
+  ],
   "epg_urls": [
     "http://epg/puticastillo.xml",
     "http://epg/programadorx.xml",
@@ -58,6 +62,14 @@
       "group_title": "Chile",
       "country": "CL",
       "url": "https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/chv/chv.smil/playlist.m3u8?PlaylistM3UCL"
+    },
+    {
+      "name": "Canal 13",
+      "tvg_name": "Canal 13",
+      "tvg_logo": "https://cdn.m3u.cl/logo/1733_Canal_13.png",
+      "group_title": "Chile",
+      "country": "CL",
+      "url": "https://redirector.dps.live/hls/13cl/playlist.m3u8?PlaylistM3UCL"
     }
   ]
 }

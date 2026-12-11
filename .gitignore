@@ -8,3 +8,5 @@
 __pycache__/
 *.pyc
 .epg-tool/
+# Local Pi runtime state
+.atl/
