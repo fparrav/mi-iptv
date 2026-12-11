@@ -1,12 +1,16 @@
 name: Update TVN Token
 
-# Verifica el token de TVN cada 3 horas y lo renueva si expiró.
+# Verifica el token de TVN cada hora y lo renueva si expiró.
 # Solo toca output/playlist.m3u — no ejecuta update.py completo
 # (evita el bloqueo 403 de m3u.cl en GitHub Actions).
+#
+# Cada 3h era insuficiente: el token mdstrm caduca en <9h y GitHub
+# skipea corridas del schedule (intervalos reales observados: 10-17h),
+# así que TVN quedaba muerto la mayor del día. Horario mitiga ambos.
 
 on:
   schedule:
-    - cron: '0 */3 * * *'  # Cada 3 horas
+    - cron: '0 * * * *'  # Cada hora
   workflow_dispatch:        # Trigger manual desde GitHub UI
 
 permissions:
