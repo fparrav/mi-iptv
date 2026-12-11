@@ -54,8 +54,10 @@ Los avances y modificaciones se documentan en el vault de Obsidian (`/Users/feli
 
 ## Deployment
 
-- `output/playlist.m3u` is committed by GitHub Actions (every 24h) and served via **GitHub Pages** at `https://fparrav.github.io/mi-iptv/output/playlist.m3u`
+- `output/playlist.m3u` is served via **GitHub Pages** at `https://fparrav.github.io/mi-iptv/output/playlist.m3u`
+- The playlist is regenerated **daily at 07:00 (America/Santiago) by cron on rpi1** (`scripts/cron_update.sh` → commit `chore: update IPTV playlist [rpi1]`). It no longer runs in GitHub Actions: m3u.cl returns 403 to Actions IPs, so `update.yml` was disabled manually
+- The TVN mdstrm token expires in <9h: the Actions workflow `update-tvn-token.yml` refreshes it **hourly** (cron was every 3h; GitHub skipped runs, leaving TVN dead most of the day)
 - Also reachable locally as `http://iptv/playlist.m3u` via:
   - DNS A record in UDM Pro: `iptv` → `10.0.0.205` (rpi1)
-  - Traefik dynamic config in rpi-stack: `traefik/iptv.yml` proxies to GitHub Pages
-- The workflow only commits when the playlist actually changes
+  - Traefik dynamic config on rpi1 (`/home/felipe/traefik/iptv.yml`) 302-redirects to GitHub Pages
+- rpi1 pushes with a deploy key (`~/.ssh/iptv_deploy`, write access to this repo)
