@@ -782,9 +782,10 @@ def main():
         if ch.tvg_id == "0104" and ch.name in TVN_WRAPPERS:
             fname = TVN_WRAPPERS[ch.name]
             attrs = tvn_wrapper_attrs(ch.name, ch.url)
-            write_tvn_wrapper(out_dir / fname, tvn_proxy_url(ch.url), attrs)
+            purl = tvn_proxy_url(ch.url)
+            write_tvn_wrapper(out_dir / fname, purl, attrs)
+            auto_lines.append((attrs, purl))
             ch.url = f"{TVN_PAGES_BASE}/{fname}"
-            auto_lines.append((attrs, tvn_proxy_url(ch.url)))
 
     # Entrada auto: master aplanado (3 variantes → media directo). El master
     # DAI original anida master→master→media y rompe players HLS genéricos.
