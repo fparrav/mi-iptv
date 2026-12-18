@@ -190,7 +190,7 @@ def fetch_tvn_live(meta: dict) -> list["Channel"]:
         group_title=meta.get("group_title", "Chile"),
         country=meta.get("country", "CL"),
     )
-    channels = [Channel(name=name, url=mdstrm_url, **base)]
+    channels = []
 
     try:
         r = requests.get(
@@ -198,7 +198,6 @@ def fetch_tvn_live(meta: dict) -> list["Channel"]:
             headers={"User-Agent": UA_BROWSER, "Referer": "https://live.tvn.cl/"},
         )
         r.raise_for_status()
-        channels[0].url = r.url   # master DAI resuelto (sin el 302 de mdstrm)
         variants = []
         res = None
         for line in r.text.splitlines():
@@ -230,7 +229,6 @@ UA_BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
 # por calidad, todas agrupadas bajo tvg-id 0104.
 TVN_PAGES_BASE = "https://fparrav.github.io/mi-iptv/output"
 TVN_WRAPPERS = {
-    "TVN": "tvn-live.m3u8",
     "TVN (1080p)": "tvn-live-1080.m3u8",
     "TVN (720p)": "tvn-live-720.m3u8",
     "TVN (480p)": "tvn-live-480.m3u8",
