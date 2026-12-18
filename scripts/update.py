@@ -776,11 +776,30 @@ def main():
 
     # TVN: las entradas apuntan a wrappers estables (token mdstrm/DAI de <9h)
     out_dir = output_path.parent
+    auto_lines = []
+    auto_ch = None
     for ch in all_channels:
         if ch.tvg_id == "0104" and ch.name in TVN_WRAPPERS:
             fname = TVN_WRAPPERS[ch.name]
-            write_tvn_wrapper(out_dir / fname, tvn_proxy_url(ch.url), tvn_wrapper_attrs(ch.name, ch.url))
+            attrs = tvn_wrapper_attrs(ch.name, ch.url)
+            write_tvn_wrapper(out_dir / fname, tvn_proxy_url(ch.url), attrs)
             ch.url = f"{TVN_PAGES_BASE}/{fname}"
+            auto_lines.append((attrs, tvn_proxy_url(ch.url)))
+
+    # Entrada auto: master aplanado (3 variantes → media directo). El master
+    # DAI original anida master→master→media y rompe players HLS genéricos.
+    if auto_lines:
+        (out_dir / "tvn-live.m3u8").write_text(
+            "#EXTM3U\n" + "".join(f"#EXT-X-STREAM-INF:{a}\n{u}\n" for a, u in auto_lines)
+        )
+        logo = next((ch.tvg_logo for ch in all_channels if ch.tvg_id == "0104"), "")
+        auto_ch = Channel(
+            name="TVN", tvg_id="0104", tvg_name="TVN", tvg_logo=logo,
+            group_title="Chile", country="CL",
+            url=f"{TVN_PAGES_BASE}/tvn-live.m3u8",
+            is_dynamic=True,   # wrapper propio en Pages: exento del sondeo
+        )
+        all_channels.append(auto_ch)
 
     # Add individual streams
     if streams:
@@ -814,6 +833,8 @@ def main():
 
     # Filter by country
     filtered = filter_channels(all_channels, default_country, enabled_groups)
+    if auto_ch is not None:
+        filtered.append(auto_ch)
     print(f"After filtering: {len(filtered)}")
 
     # Assign stable tvg-id to all channels without one.

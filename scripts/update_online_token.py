@@ -104,6 +104,27 @@ def main() -> int:
                 text = new_text
                 changed = True
         print("[ok]   TVN")
+        # wrapper auto aplanado (3 variantes → media) + entrada en playlist
+        auto_lines = [
+            (tvn_wrapper_attrs(c.name, c.url), tvn_proxy_url(c.url))
+            for c in chans if c.name in TVN_WRAPPERS
+        ]
+        if auto_lines:
+            content = "#EXTM3U\n" + "".join(f"#EXT-X-STREAM-INF:{a}\n{u}\n" for a, u in auto_lines)
+            apath = REPO_ROOT / "output" / "tvn-live.m3u8"
+            if not apath.exists() or apath.read_text() != content:
+                apath.write_text(content)
+                changed = True
+            auto_entry = (
+                '#EXTINF:-1 tvg-id="0104" tvg-logo="https://upload.wikimedia.org/'
+                'wikipedia/commons/5/55/Canal_tvn.png" group-title="Chile", TVN\n'
+                f"{TVN_PAGES_BASE}/tvn-live.m3u8\n"
+            )
+            if "tvn-live.m3u8" not in text:
+                idx = text.find('#EXTINF:-1 tvg-id="0104"')
+                if idx != -1:
+                    text = text[:idx] + auto_entry + text[idx:]
+                    changed = True
 
     # --- CHV / Canal 13 (Google DAI vía rudo) ---
     for name, event, meta in DAI_CHANNELS:
