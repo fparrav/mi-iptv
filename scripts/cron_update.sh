@@ -14,6 +14,11 @@ for attempt in 1 2; do
 
     .venv/bin/python scripts/update.py
 
+    # EPG limpiado (dedup) servido por nginx en rpi1 vía traefik http://epg/
+    mkdir -p /home/felipe/epg
+    .venv/bin/python scripts/clean_epg.py /home/felipe/epg/puticastillo.xml \
+        || echo "[warn] clean_epg falló — UHF usará el upstream crudo"
+
     if git diff --quiet -- output/playlist.m3u 'output/tvn-live*.m3u8'; then
         echo "[ok] playlist sin cambios — nada que pushear"
         exit 0
