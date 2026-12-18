@@ -354,9 +354,47 @@ def fetch_rudo_live(meta: dict) -> list["Channel"]:
     )]
 
 
+def fetch_yt_live(meta: dict) -> list["Channel"]:
+    """Extrae el m3u8 del live actual de un canal de YouTube (p. ej. CNN Chile).
+
+    CNN Chile no tiene lineal vigente: su única fuente viva es el live de
+    YouTube, que solo existe cuando el canal está en vivo. Lista vacía si no
+    lo está en la corrida (la entrada entra/sale del playlist según eso).
+    """
+    import shutil
+    import subprocess
+
+    url = meta.get("url", "https://www.youtube.com/cnnchile/live")
+    cmd = ["yt-dlp"] if shutil.which("yt-dlp") else [sys.executable, "-m", "yt_dlp"]
+    try:
+        out = subprocess.run(
+            cmd + ["-g", "--no-warnings", "-f", "b[ext=m3u8]/best", url],
+            capture_output=True, text=True, timeout=90,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    m3u8 = next(
+        (l.strip() for l in out.stdout.splitlines() if l.startswith("http")), None
+    )
+    name = meta.get("tvg_name", "CNN Chile")
+    if not m3u8:
+        print(f"   [INFO] {name}: no live en YouTube en esta corrida")
+        return []
+    return [Channel(
+        name=name,
+        tvg_id=meta.get("tvg_id", ""),
+        tvg_name=name,
+        tvg_logo=meta.get("tvg_logo", ""),
+        group_title=meta.get("group_title", "Chile"),
+        country=meta.get("country", "CL"),
+        url=m3u8,
+    )]
+
+
 DYNAMIC_STREAM_FETCHERS = {
     "tvn_live": fetch_tvn_live,
     "rudo_live": fetch_rudo_live,
+    "yt_live": fetch_yt_live,
 }
 
 

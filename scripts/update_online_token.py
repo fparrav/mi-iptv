@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from update import (
     fetch_tvn_live,
     fetch_rudo_live,
+    fetch_yt_live,
     UA_BROWSER,
     TVN_WRAPPERS,
     TVN_PAGES_BASE,
@@ -177,6 +178,24 @@ def main() -> int:
                 print("[fix]  Mega: feed renovado")
     else:
         print("[warn] Mega: sin URL dps.live en la playlist")
+
+    # --- CNN Chile (live de YouTube; solo existe cuando el canal está en vivo) ---
+    m = re.search(r"#EXTINF:-1 [^\n]*, CNN Chile\n(https://[^\s\"']+)", text)
+    if m:
+        if probe(m.group(1)):
+            print("[ok]   CNN Chile")
+        else:
+            print("[dead] CNN Chile: live de YouTube muerto")
+            chans = fetch_yt_live({
+                "tvg_name": "CNN Chile",
+                "url": "https://www.youtube.com/cnnchile/live",
+            })
+            if chans and chans[0].url != m.group(1):
+                text = text.replace(m.group(1), chans[0].url)
+                changed = True
+                print("[fix]  CNN Chile: live renovado")
+    else:
+        print("[info] CNN Chile: ausente (no live en la corrida diaria)")
 
     if changed:
         PLAYLIST.write_text(text)

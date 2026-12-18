@@ -136,6 +136,16 @@
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg",
       "group_title": "Chile",
       "country": "CL"
+    },
+    {
+      "name": "cnn-chile-live",
+      "type": "yt_live",
+      "enabled": true,
+      "url": "https://www.youtube.com/cnnchile/live",
+      "tvg_name": "CNN Chile",
+      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/0/04/Logo_cnnchile.png",
+      "group_title": "Chile",
+      "country": "CL"
     }
   ],
   "streams": [
