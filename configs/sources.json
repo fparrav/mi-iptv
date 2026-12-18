@@ -55,11 +55,41 @@
     },
     {
       "name": "chv-live",
-      "type": "chv_dai",
+      "type": "rudo_live",
       "enabled": true,
+      "embed": "chv",
+      "referer": "https://www.chilevision.cl/",
+      "event_id": "R6cwOFyHQXaW6-kMcfWYKA",
+      "resolutions": [[1920, 1080], [1280, 720], [854, 480]],
       "tvg_id": "cl-chilevision",
       "tvg_name": "CHV",
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg",
+      "group_title": "Chile",
+      "country": "CL"
+    },
+    {
+      "name": "canal13-live",
+      "type": "rudo_live",
+      "enabled": true,
+      "embed": "13cl",
+      "referer": "https://www.13.cl/",
+      "event_id": "nthipJzGQY-A-N0t6xCZhA",
+      "resolutions": [[1280, 720], [854, 480], [640, 360]],
+      "tvg_id": "cl-canal13",
+      "tvg_name": "Canal 13",
+      "tvg_logo": "https://cdn.m3u.cl/logo/1733_Canal_13.png",
+      "group_title": "Chile",
+      "country": "CL"
+    },
+    {
+      "name": "mega-live",
+      "type": "rudo_live",
+      "enabled": true,
+      "embed": "mega",
+      "referer": "https://www.mega.cl/",
+      "tvg_id": "cl-mega",
+      "tvg_name": "Mega",
+      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg",
       "group_title": "Chile",
       "country": "CL"
     }

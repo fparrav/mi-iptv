@@ -189,43 +189,18 @@ def fetch_tvn_live(meta: dict) -> Optional["Channel"]:
         return None
 
 
-def fetch_chv_dai(meta: dict) -> list["Channel"]:
-    """Extract Chilevisión's current Google DAI feed via the rudo.video embed.
+UA_BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
 
-    chilevision.cl/senal-online embeds https://rudo.video/live/chv (403 without a
-    chilevision.cl Referer); that HTML carries a hardcoded origin
-    https://origin.dpsgo.com/ssai/event/<EVENT>/master.m3u8. The master exposes
-    per-resolution variants on dai.google.com. The event id is stable; the stream
-    UUID inside variant URLs rotates per fetch but old UUIDs keep serving, so
-    pinning variants between cron runs is safe. Emits one channel per resolution.
-    """
-    ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-    event_id = meta.get("event_id", "R6cwOFyHQXaW6-kMcfWYKA")
-    try:
-        resp = requests.get(
-            "https://rudo.video/live/chv",
-            timeout=15,
-            headers={"User-Agent": ua, "Referer": "https://www.chilevision.cl/"},
-        )
-        resp.raise_for_status()
-        m = re.search(
-            r"origin\.dpsgo\.com/ssai/event/([A-Za-z0-9_-]+)/master\.m3u8", resp.text
-        )
-        if m:
-            event_id = m.group(1)
-    except requests.RequestException as e:
-        print(f"   [WARN] CHV DAI: rudo embed unreachable ({e}); using event {event_id}")
-    try:
-        master = requests.get(
-            f"https://origin.dpsgo.com/ssai/event/{event_id}/master.m3u8",
-            timeout=15,
-            headers={"User-Agent": ua},
-        )
-        master.raise_for_status()
-    except requests.RequestException as e:
-        print(f"   [WARN] CHV DAI: master fetch failed: {e}")
-        return []
-    variants = []  # [(width, height, url)]
+
+def resolve_dai_variants(event_id: str) -> list:
+    """Fetch a dpsgo DAI event master and return [(width, height, url)] variants."""
+    master = requests.get(
+        f"https://origin.dpsgo.com/ssai/event/{event_id}/master.m3u8",
+        timeout=15,
+        headers={"User-Agent": UA_BROWSER},
+    )
+    master.raise_for_status()
+    variants = []
     res = None
     for line in master.text.splitlines():
         line = line.strip()
@@ -235,27 +210,80 @@ def fetch_chv_dai(meta: dict) -> list["Channel"]:
         elif res and line.startswith("http"):
             variants.append((*res, line))
             res = None
-    channels = []
-    for w, h, label in [(1920, 1080, "1080p"), (1280, 720, "720p"), (854, 480, "480p")]:
-        url = next((u for rw, rh, u in variants if (rw, rh) == (w, h)), None)
-        if not url:
-            print(f"   [WARN] CHV DAI: no variant {label}")
-            continue
-        channels.append(Channel(
-            name=f"CHV ({label})",
-            tvg_id=meta.get("tvg_id", "cl-chilevision"),
-            tvg_name=meta.get("tvg_name", "CHV"),
-            tvg_logo=meta.get("tvg_logo", ""),
-            group_title=meta.get("group_title", "Chile"),
-            country=meta.get("country", "CL"),
-            url=url,
-        ))
-    return channels
+    return variants
+
+
+def fetch_rudo_live(meta: dict) -> list["Channel"]:
+    """Extract a DPS/rudo live feed and pin per-resolution variants.
+
+    Major Chilean broadcasters embed https://rudo.video/live/<slug> (403 without
+    the broadcaster's Referer). Two feed shapes:
+      - origin.dpsgo.com/ssai/event/<EVENT>/master.m3u8 (Google DAI): expanded
+        into one channel per requested resolution using dai.google.com variants.
+        The event id is stable; variant UUIDs rotate per fetch but old UUIDs
+        keep serving, so pinning between cron runs is safe.
+      - direct dps.live smil playlist (Mega): emitted as-is, single channel.
+    Config keys: embed (required), referer, event_id (fallback), resolutions
+    (list of [w, h]), plus Channel metadata (tvg_name, tvg_id, tvg_logo, …).
+    """
+    embed = meta["embed"]
+    referer = meta.get("referer", "https://www.chilevision.cl/")
+    name = meta.get("tvg_name", embed)
+    stream_url = None
+    try:
+        resp = requests.get(
+            f"https://rudo.video/live/{embed}?autostart=1",
+            timeout=15,
+            headers={"User-Agent": UA_BROWSER, "Referer": referer},
+        )
+        resp.raise_for_status()
+        m = re.search(r"streamURL\s*=\s*'([^']+)'", resp.text, re.I)
+        if m:
+            stream_url = m.group(1)
+    except requests.RequestException as e:
+        print(f"   [WARN] rudo embed {embed}: {e}")
+    if not stream_url and meta.get("event_id"):
+        stream_url = f"https://origin.dpsgo.com/ssai/event/{meta['event_id']}/master.m3u8"
+        print(f"   [WARN] rudo embed {embed} failed; using fallback event {meta['event_id']}")
+    if not stream_url:
+        return []
+    if "origin.dpsgo.com/ssai/event/" in stream_url:
+        ev = re.search(r"/event/([A-Za-z0-9_-]+)/", stream_url).group(1)
+        try:
+            variants = resolve_dai_variants(ev)
+        except requests.RequestException as e:
+            print(f"   [WARN] {name} DAI master failed: {e}")
+            return []
+        channels = []
+        for w, h in meta.get("resolutions", [[1920, 1080], [1280, 720], [854, 480]]):
+            url = next((u for rw, rh, u in variants if (rw, rh) == (w, h)), None)
+            if not url:
+                print(f"   [WARN] {name}: no variant {w}x{h}")
+                continue
+            channels.append(Channel(
+                name=f"{name} ({h}p)",
+                tvg_id=meta.get("tvg_id", ""),
+                tvg_name=name,
+                tvg_logo=meta.get("tvg_logo", ""),
+                group_title=meta.get("group_title", "Chile"),
+                country=meta.get("country", "CL"),
+                url=url,
+            ))
+        return channels
+    return [Channel(
+        name=name,
+        tvg_id=meta.get("tvg_id", ""),
+        tvg_name=name,
+        tvg_logo=meta.get("tvg_logo", ""),
+        group_title=meta.get("group_title", "Chile"),
+        country=meta.get("country", "CL"),
+        url=stream_url,
+    )]
 
 
 DYNAMIC_STREAM_FETCHERS = {
     "tvn_live": fetch_tvn_live,
-    "chv_dai": fetch_chv_dai,
+    "rudo_live": fetch_rudo_live,
 }
 
 
