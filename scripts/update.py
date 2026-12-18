@@ -189,8 +189,73 @@ def fetch_tvn_live(meta: dict) -> Optional["Channel"]:
         return None
 
 
+def fetch_chv_dai(meta: dict) -> list["Channel"]:
+    """Extract Chilevisión's current Google DAI feed via the rudo.video embed.
+
+    chilevision.cl/senal-online embeds https://rudo.video/live/chv (403 without a
+    chilevision.cl Referer); that HTML carries a hardcoded origin
+    https://origin.dpsgo.com/ssai/event/<EVENT>/master.m3u8. The master exposes
+    per-resolution variants on dai.google.com. The event id is stable; the stream
+    UUID inside variant URLs rotates per fetch but old UUIDs keep serving, so
+    pinning variants between cron runs is safe. Emits one channel per resolution.
+    """
+    ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+    event_id = meta.get("event_id", "R6cwOFyHQXaW6-kMcfWYKA")
+    try:
+        resp = requests.get(
+            "https://rudo.video/live/chv",
+            timeout=15,
+            headers={"User-Agent": ua, "Referer": "https://www.chilevision.cl/"},
+        )
+        resp.raise_for_status()
+        m = re.search(
+            r"origin\.dpsgo\.com/ssai/event/([A-Za-z0-9_-]+)/master\.m3u8", resp.text
+        )
+        if m:
+            event_id = m.group(1)
+    except requests.RequestException as e:
+        print(f"   [WARN] CHV DAI: rudo embed unreachable ({e}); using event {event_id}")
+    try:
+        master = requests.get(
+            f"https://origin.dpsgo.com/ssai/event/{event_id}/master.m3u8",
+            timeout=15,
+            headers={"User-Agent": ua},
+        )
+        master.raise_for_status()
+    except requests.RequestException as e:
+        print(f"   [WARN] CHV DAI: master fetch failed: {e}")
+        return []
+    variants = []  # [(width, height, url)]
+    res = None
+    for line in master.text.splitlines():
+        line = line.strip()
+        rm = re.search(r"RESOLUTION=(\d+)x(\d+)", line)
+        if rm:
+            res = (int(rm.group(1)), int(rm.group(2)))
+        elif res and line.startswith("http"):
+            variants.append((*res, line))
+            res = None
+    channels = []
+    for w, h, label in [(1920, 1080, "1080p"), (1280, 720, "720p"), (854, 480, "480p")]:
+        url = next((u for rw, rh, u in variants if (rw, rh) == (w, h)), None)
+        if not url:
+            print(f"   [WARN] CHV DAI: no variant {label}")
+            continue
+        channels.append(Channel(
+            name=f"CHV ({label})",
+            tvg_id=meta.get("tvg_id", "cl-chilevision"),
+            tvg_name=meta.get("tvg_name", "CHV"),
+            tvg_logo=meta.get("tvg_logo", ""),
+            group_title=meta.get("group_title", "Chile"),
+            country=meta.get("country", "CL"),
+            url=url,
+        ))
+    return channels
+
+
 DYNAMIC_STREAM_FETCHERS = {
     "tvn_live": fetch_tvn_live,
+    "chv_dai": fetch_chv_dai,
 }
 
 
@@ -206,12 +271,14 @@ def fetch_dynamic_streams(dynamic_sources: list) -> list:
             print(f"   [WARN] Unknown dynamic stream type: {stype}")
             continue
         print(f"Fetching dynamic: {source['name']} ({stype})")
-        ch = fetcher(source)
-        if ch:
-            channels.append(ch)
-            print(f"  Got: {ch.url[:80]}...")
-        else:
+        result = fetcher(source)
+        if not result:
             print(f"  Skipped (fetch failed)")
+            continue
+        if isinstance(result, Channel):
+            result = [result]
+        channels.extend(result)
+        print(f"  Got {len(result)} channel(s): {result[0].url[:80]}...")
     return channels
 
 

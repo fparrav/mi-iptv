@@ -52,17 +52,19 @@
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/5/55/Canal_tvn.png",
       "group_title": "Chile",
       "country": "CL"
+    },
+    {
+      "name": "chv-live",
+      "type": "chv_dai",
+      "enabled": true,
+      "tvg_id": "cl-chilevision",
+      "tvg_name": "CHV",
+      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg",
+      "group_title": "Chile",
+      "country": "CL"
     }
   ],
   "streams": [
-    {
-      "name": "CHV",
-      "tvg_name": "CHV",
-      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/c/c7/CHV_Noticias_2018.png",
-      "group_title": "Chile",
-      "country": "CL",
-      "url": "https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/chv/chv.smil/playlist.m3u8?PlaylistM3UCL"
-    },
     {
       "name": "Canal 13",
       "tvg_name": "Canal 13",
