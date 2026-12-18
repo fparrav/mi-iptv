@@ -38,9 +38,9 @@
     "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL"
   ],
   "epg_urls": [
-    "https://raw.githubusercontent.com/Puticastillo/EPGCL/main/smithers/guia-de-programacion.xml",
-    "https://epg.programadorx.cl/mdiaz/gratis.xml",
-    "https://fparrav.github.io/mi-iptv/output/guide.xml"
+    "http://epg/puticastillo.xml",
+    "http://epg/programadorx.xml",
+    "http://epg/iptv-org.xml"
   ],
   "dynamic_streams": [
     {
