@@ -228,6 +228,29 @@ UA_BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
 # en Pages) que el cron horario mantiene con las URLs vigentes: auto + una
 # por calidad, todas agrupadas bajo tvg-id 0104.
 TVN_PAGES_BASE = "https://fparrav.github.io/mi-iptv/output"
+
+# Wrappers estables para CHV / Canal 13 / Mega (mismo patrón que TVN):
+# la playlist y los layouts de UHF guardan la URL fija; el cron horario
+# reescribe el wrapper con la URL vigente.
+CHANNEL_WRAPPERS = {
+    "CHV (1080p)": "chv-live-1080.m3u8",
+    "CHV (720p)": "chv-live-720.m3u8",
+    "CHV (480p)": "chv-live-480.m3u8",
+    "Canal 13 (720p)": "c13-live-720.m3u8",
+    "Canal 13 (480p)": "c13-live-480.m3u8",
+    "Canal 13 (360p)": "c13-live-360.m3u8",
+    "Mega": "mega-live.m3u8",
+}
+
+
+def wrapper_attrs(name: str, url: str) -> str:
+    """Atributos STREAM-INF del wrapper: banda/resolución reales si es calidad fija."""
+    res = {"1080": "1920x1080", "720": "1280x720", "480": "854x480", "360": "640x360"}
+    h = re.search(r"\((\d+)p\)", name)
+    if h and h.group(1) in res:
+        bw = re.search(r"bandwidth/(\d+)", url)
+        return f"BANDWIDTH={bw.group(1) if bw else '2500000'},RESOLUTION={res[h.group(1)]}"
+    return "BANDWIDTH=2500000"
 TVN_WRAPPERS = {
     "TVN (1080p)": "tvn-live-1080.m3u8",
     "TVN (720p)": "tvn-live-720.m3u8",
@@ -839,6 +862,17 @@ def main():
             is_dynamic=True,   # wrapper propio en Pages: exento del sondeo
         )
         all_channels.append(auto_ch)
+
+    # CHV / Canal 13 / Mega: wrappers estables por señal
+    for ch in all_channels:
+        fname = CHANNEL_WRAPPERS.get(ch.name)
+        if not fname:
+            continue
+        content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, ch.url)}\n{ch.url}\n"
+        wp = out_dir / fname
+        if not wp.exists() or wp.read_text() != content:
+            wp.write_text(content)
+        ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
     # Add individual streams
     if streams:

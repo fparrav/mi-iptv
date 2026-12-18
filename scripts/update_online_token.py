@@ -31,6 +31,8 @@ from update import (
     TVN_PAGES_BASE,
     tvn_wrapper_attrs,
     tvn_proxy_url,
+    CHANNEL_WRAPPERS,
+    wrapper_attrs,
 )  # noqa: E402
 
 PLAYLIST = REPO_ROOT / "output" / "playlist.m3u"
@@ -127,57 +129,38 @@ def main() -> int:
                     text = text[:idx] + auto_entry + text[idx:]
                     changed = True
 
-    # --- CHV / Canal 13 (Google DAI vía rudo) ---
-    for name, event, meta in DAI_CHANNELS:
-        urls = re.findall(
-            rf"https://dai\.google\.com/linear/hls/pa/event/{event}/stream/[^\s\"']+", text
-        )
-        if not urls:
-            print(f"[warn] {name}: sin URLs DAI en la playlist")
-            continue
-        if probe(urls[0]):
-            print(f"[ok]   {name}")
-            continue
-        print(f"[dead] {name}: URLs DAI muertas")
-        chans = fetch_rudo_live(meta)
-        if not chans:
-            continue
-        fresh = {}
-        for c in chans:
-            bw = re.search(r"bandwidth/(\d+)", c.url)
-            if bw:
-                fresh[bw.group(1)] = c.url
-
-        def repl(mo: re.Match) -> str:
-            bw = re.search(r"bandwidth/(\d+)", mo.group(0))
-            return fresh.get(bw.group(1), mo.group(0)) if bw else mo.group(0)
-
-        new_text = re.sub(
-            rf"https://dai\.google\.com/linear/hls/pa/event/{event}/stream/[^\s\"']+",
-            repl,
-            text,
-        )
-        if new_text != text:
-            text = new_text
-            changed = True
-            print(f"[fix]  {name}: variantes DAI renovadas")
-
-    # --- Mega (dps.live) ---
-    m = MEGA_URL_RE.search(text)
-    if m:
-        if probe(m.group(0)):
-            print("[ok]   Mega")
-        else:
-            print("[dead] Mega: feed dps.live muerto")
-            chans = fetch_rudo_live(
-                {"embed": "mega", "referer": "https://www.mega.cl/", "tvg_name": "Mega"}
-            )
-            if chans and chans[0].url != m.group(0):
-                text = text.replace(m.group(0), chans[0].url)
+    # --- CHV / Canal 13 / Mega: wrappers estables por señal ---
+    def apply_wrappers(chans):
+        nonlocal text, changed
+        for ch in chans:
+            fname = CHANNEL_WRAPPERS.get(ch.name)
+            if not fname:
+                continue
+            content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, ch.url)}\n{ch.url}\n"
+            wp = REPO_ROOT / "output" / fname
+            if not wp.exists() or wp.read_text() != content:
+                wp.write_text(content)
                 changed = True
-                print("[fix]  Mega: feed renovado")
-    else:
-        print("[warn] Mega: sin URL dps.live en la playlist")
+            stable = f"{TVN_PAGES_BASE}/{fname}"
+            new_text = re.sub(
+                rf"(#EXTINF:-1 [^\n]*, {re.escape(ch.name)}\n)https://[^\s\"']+",
+                rf"\g<1>{stable}",
+                text,
+            )
+            if new_text != text:
+                text = new_text
+                changed = True
+
+    for name, event, meta in DAI_CHANNELS:
+        chans = fetch_rudo_live(meta)
+        apply_wrappers(chans)
+        print(f"[ok]   {name} ({len(chans)} variantes)")
+
+    mega = fetch_rudo_live(
+        {"embed": "mega", "referer": "https://www.mega.cl/", "tvg_name": "Mega"}
+    )
+    apply_wrappers(mega)
+    print(f"[ok]   Mega ({len(mega)})")
 
     # --- CNN Chile (live de YouTube; solo existe cuando el canal está en vivo) ---
     m = re.search(r"#EXTINF:-1 [^\n]*, CNN Chile\n(https://[^\s\"']+)", text)

@@ -19,12 +19,12 @@ for attempt in 1 2; do
     .venv/bin/python scripts/clean_epg.py /home/felipe/epg/puticastillo.xml \
         || echo "[warn] clean_epg falló — UHF usará el upstream crudo"
 
-    if git diff --quiet -- output/playlist.m3u 'output/tvn-live*.m3u8'; then
+    if git diff --quiet -- output/playlist.m3u 'output/*live*.m3u8'; then
         echo "[ok] playlist sin cambios — nada que pushear"
         exit 0
     fi
 
-    git add output/playlist.m3u 'output/tvn-live*.m3u8'
+    git add output/playlist.m3u 'output/*live*.m3u8'
     git commit -q -m "chore: update IPTV playlist [rpi1]"
     if git push -q origin main; then
         echo "[ok] playlist actualizada y pusheada"
