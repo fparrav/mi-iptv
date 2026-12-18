@@ -25,8 +25,10 @@ Single-script pipeline in `scripts/update.py`:
 3. **Deduplicate** — `deduplicate()` deduplicates by URL (scheme+host+path, ignoring query params); keeps the entry with richer metadata when URLs collide
 4. **Filter placeholders** — `is_placeholder()` drops separator/non-channel entries
 5. **Filter by country** — `filter_channels()` keeps channels matching `default_country` (default: `"CL"`) plus channels with no country (grouped as `"Other"`)
-6. **Sort** — by `group_title` then `name`
-7. **Write** — `write_m3u()` outputs to `output/playlist.m3u`
+6. **Canonicalización + reagrupado chileno** — familias de `chilean-channels.json` (match exacto con exclusiones) reciben su `tvg-id` canónico y `group-title="Chile"`; también entran a "Chile" los canales de fuentes CL-específicas (`m3u.cl`, `iptv-org-cl`) y los nombres con tag `| CL`
+7. **Sondeo de streams muertos** — cada canal chileno estático se prueba (2 intentos, 8 en paralelo); los que no sirven un M3U válido se descartan. Los dinámicos (TVN/CHV/13/Mega) quedan excluidos: se re-extraen en cada corrida y se renuevan horario con `update_online_token.py`
+8. **Sort** — by `group_title` then `name`
+9. **Write** — `write_m3u()` outputs to `output/playlist.m3u`
 
 ## Configuration (`configs/sources.json`)
 

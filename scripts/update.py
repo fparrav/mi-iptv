@@ -6,11 +6,13 @@ Fetches channels from multiple M3U sources, deduplicates, curates,
 and outputs a single clean M3U playlist.
 """
 
+import concurrent.futures
 import hashlib
 import json
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -117,6 +119,7 @@ class Channel:
     url: str = ""
     original_source: str = ""
     channel_id: str = ""
+    is_dynamic: bool = False
 
     def to_m3u_line(self) -> str:
         """Convert channel to M3U EXTINF line."""
@@ -305,6 +308,8 @@ def fetch_dynamic_streams(dynamic_sources: list) -> list:
             continue
         if isinstance(result, Channel):
             result = [result]
+        for ch in result:
+            ch.is_dynamic = True
         channels.extend(result)
         print(f"  Got {len(result)} channel(s): {result[0].url[:80]}...")
     return channels
@@ -440,6 +445,58 @@ def filter_dead_hosts(
             parts.append(f"urls: {len(dead_normalized)}")
         print(f"Removed {removed} channels on dead entries ({'; '.join(parts)})")
     return kept
+
+
+def filter_dead_streams(channels: list[Channel]) -> list[Channel]:
+    """Drop Chilean channels whose stream no longer serves an M3U.
+
+    Only static channels are probed: dynamic ones (TVN/CHV/13/Mega) are
+    re-extracted fresh on every run and refreshed hourly by
+    update_online_token.py, so a transient probe failure must not drop them.
+    Each target is probed twice (2s apart) to avoid false positives.
+    """
+    targets = [
+        ch for ch in channels
+        if (ch.group_title == "Chile" or ch.country == "CL") and not ch.is_dynamic
+    ]
+
+    def is_alive(ch: Channel) -> bool:
+        if probe_stream(ch.url):
+            return True
+        time.sleep(2)
+        return probe_stream(ch.url)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(is_alive, targets))
+
+    dead = [ch for ch, alive in zip(targets, results) if not alive]
+    if dead:
+        kept = [ch for ch in channels if ch not in dead]
+        print(f"Removed {len(dead)} dead Chilean stream(s):")
+        for ch in dead:
+            print(f"  - {ch.name}: {ch.url[:90]}")
+        return kept
+    print(f"Chilean probe: {len(targets)} streams OK")
+    return channels
+
+
+def probe_stream(url: str, timeout: int = 12) -> bool:
+    """True if the URL serves a valid M3U playlist (redirects followed)."""
+    try:
+        r = requests.get(
+            url, timeout=timeout,
+            headers={"User-Agent": UA_BROWSER}, stream=True,
+        )
+        if r.status_code != 200:
+            r.close()
+            return False
+        for chunk in r.iter_content(256):
+            r.close()
+            return chunk.lstrip()[:16].startswith(b"#EXTM3U")
+        r.close()
+        return False
+    except requests.RequestException:
+        return False
 
 
 def normalize_url(url: str) -> str:
@@ -695,7 +752,10 @@ def main():
     # Apply canonical IDs from channel alias mapping.
     # Overrides source-native tvg-ids (iptv-org "Name.xx@SD", m3u.cl numerics)
     # with the family's canonical_id, enabling players to group variants.
+    # Family matches are also moved to the "Chile" group: national channels
+    # should not be scattered across News/Culture/Classic categories.
     remapped = 0
+    regrouped = 0
     if channel_mapping:
         families = channel_mapping.get("families", {})
         exclusions = channel_mapping.get("exclusions", {})
@@ -714,7 +774,24 @@ def main():
                     ch.tvg_id = canonical_id
                     remapped += 1
                 # else: already has the family canonical id
+                if ch.group_title != "Chile":
+                    ch.group_title = "Chile"
+                    regrouped += 1
         print(f"Remapped {remapped} channels to canonical IDs (alias mapping)")
+
+    # Chile-specific sources and | CL name tags also land in "Chile".
+    chile_sources = {"m3u.cl", "iptv-org-cl"}
+    for ch in all_channels:
+        if ch.group_title != "Chile" and (
+            ch.original_source in chile_sources or ch.country == "CL"
+        ):
+            ch.group_title = "Chile"
+            regrouped += 1
+    if regrouped:
+        print(f"Regrouped {regrouped} channels under 'Chile'")
+
+    # Drop static Chilean streams that no longer serve an M3U
+    filtered = filter_dead_streams(filtered)
 
     # Sort
     filtered = sort_channels(filtered)
