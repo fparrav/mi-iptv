@@ -833,8 +833,6 @@ def main():
 
     # Filter by country
     filtered = filter_channels(all_channels, default_country, enabled_groups)
-    if auto_ch is not None:
-        filtered.append(auto_ch)
     print(f"After filtering: {len(filtered)}")
 
     # Assign stable tvg-id to all channels without one.
