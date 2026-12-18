@@ -198,6 +198,7 @@ def fetch_tvn_live(meta: dict) -> list["Channel"]:
             headers={"User-Agent": UA_BROWSER, "Referer": "https://live.tvn.cl/"},
         )
         r.raise_for_status()
+        channels[0].url = r.url   # master DAI resuelto (sin el 302 de mdstrm)
         variants = []
         res = None
         for line in r.text.splitlines():
@@ -252,6 +253,18 @@ def tvn_wrapper_attrs(name: str, url: str) -> str:
         bw = re.search(r"bandwidth/(\d+)", url)
         return f"BANDWIDTH={bw.group(1) if bw else '2500000'},RESOLUTION={tvn_res[h.group(1)]}"
     return "BANDWIDTH=2500000"
+
+
+# La CDN de mdstrm gatea los segmentos por User-Agent (solo Chrome pasa; UHF/VLC
+# reciben 403). Un nginx en rpi1 (:8090, router iptv/cdn en traefik) inyecta el
+# UA y reescribe el host de los playlists, así que el player solo ve LAN.
+TVN_PROXY_PREFIX = "http://iptv/cdn"
+
+
+def tvn_proxy_url(url: str) -> str:
+    """Enruta un URL de cdn.mdstrm.com por el proxy de rpi1."""
+    m = re.match(r"https://[a-z0-9.-]+\.cdn\.mdstrm\.com(/.*)", url)
+    return f"{TVN_PROXY_PREFIX}{m.group(1)}" if m else url
 
 
 def resolve_dai_variants(event_id: str) -> list:
@@ -768,7 +781,7 @@ def main():
     for ch in all_channels:
         if ch.tvg_id == "0104" and ch.name in TVN_WRAPPERS:
             fname = TVN_WRAPPERS[ch.name]
-            write_tvn_wrapper(out_dir / fname, ch.url, tvn_wrapper_attrs(ch.name, ch.url))
+            write_tvn_wrapper(out_dir / fname, tvn_proxy_url(ch.url), tvn_wrapper_attrs(ch.name, ch.url))
             ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
     # Add individual streams

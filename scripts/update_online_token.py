@@ -29,6 +29,7 @@ from update import (
     TVN_WRAPPERS,
     TVN_PAGES_BASE,
     tvn_wrapper_attrs,
+    tvn_proxy_url,
 )  # noqa: E402
 
 PLAYLIST = REPO_ROOT / "output" / "playlist.m3u"
@@ -88,7 +89,7 @@ def main() -> int:
             if not fname:
                 continue
             wpath = REPO_ROOT / "output" / fname
-            content = f"#EXTM3U\n#EXT-X-STREAM-INF:{tvn_wrapper_attrs(ch.name, ch.url)}\n{ch.url}\n"
+            content = f"#EXTM3U\n#EXT-X-STREAM-INF:{tvn_wrapper_attrs(ch.name, ch.url)}\n{tvn_proxy_url(ch.url)}\n"
             if not wpath.exists() or wpath.read_text() != content:
                 wpath.write_text(content)
                 changed = True
