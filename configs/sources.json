@@ -39,7 +39,8 @@
     "15.204.246.24"
   ],
   "dead_urls": [
-    "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL"
+    "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL",
+    "https://mdstrm.com/live-stream-playlist-v/555c9a91eb4886825b07ee7b.m3u8"
   ],
   "epg_urls": [
     "http://epg/puticastillo.xml",

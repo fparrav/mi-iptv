@@ -236,12 +236,22 @@ TVN_WRAPPERS = {
 }
 
 
-def write_tvn_wrapper(path: "Path", stream_url: str) -> None:
+def write_tvn_wrapper(path: "Path", stream_url: str, attrs: str = "BANDWIDTH=2500000") -> None:
     """Escribe un wrapper estable tvn-live*.m3u8 con la URL vigente."""
-    content = f"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2500000\n{stream_url}\n"
+    content = f"#EXTM3U\n#EXT-X-STREAM-INF:{attrs}\n{stream_url}\n"
     if not path.exists() or path.read_text() != content:
         path.write_text(content)
         print(f"TVN wrapper escrito: {path.name}")
+
+
+def tvn_wrapper_attrs(name: str, url: str) -> str:
+    """Atributos STREAM-INF del wrapper: banda/resolución reales si es calidad fija."""
+    tvn_res = {"1080": "1920x1080", "720": "1280x720", "480": "854x480"}
+    h = re.search(r"\((\d+)p\)", name)
+    if h and h.group(1) in tvn_res:
+        bw = re.search(r"bandwidth/(\d+)", url)
+        return f"BANDWIDTH={bw.group(1) if bw else '2500000'},RESOLUTION={tvn_res[h.group(1)]}"
+    return "BANDWIDTH=2500000"
 
 
 def resolve_dai_variants(event_id: str) -> list:
@@ -758,7 +768,7 @@ def main():
     for ch in all_channels:
         if ch.tvg_id == "0104" and ch.name in TVN_WRAPPERS:
             fname = TVN_WRAPPERS[ch.name]
-            write_tvn_wrapper(out_dir / fname, ch.url)
+            write_tvn_wrapper(out_dir / fname, ch.url, tvn_wrapper_attrs(ch.name, ch.url))
             ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
     # Add individual streams
