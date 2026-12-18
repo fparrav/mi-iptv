@@ -261,9 +261,6 @@ https://tv.arkeo.cl:1936/bombitv/bombitv/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1626" tvg-logo="https://cdn.m3u.cl/logo/1626_C_y_G_TV.png" group-title="Chile", C y G TV | CL
 https://stream.cygtv.cl/live/cygtv/playlist.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="1717" tvg-logo="https://cdn.m3u.cl/logo/1717_Cadena_RTV.png" group-title="Chile", Cadena-RTV ✪ | CL
-https://stmv4.voxtvhd.com.br/cadenartv/cadenartv/playlist.m3u8?PlaylistM3UCL
-
 #EXTINF:-1 tvg-id="1645" tvg-logo="https://cdn.m3u.cl/logo/1645_CalbucoNet.png" group-title="Chile", CalbucoNet ✪ | CL
 https://videostream.chileservidores.com:8081/chiloe5/index.m3u8?PlaylistM3UCL
 
@@ -292,13 +289,13 @@ https://v2.tustreaming.cl/canal11aysen/index.m3u8?PlaylistM3UCL
 https://redirector.dps.live/hls/13cl/playlist.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="0107" tvg-logo="https://cdn.m3u.cl/logo/1733_Canal_13.png" group-title="Chile", Canal 13 (360p)
-https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/91e6a627-3a26-4cc7-a7b9-bac294b036a0:SCL2/variant/c9b67689654a63823f9a27576352630a/bandwidth/1095600.m3u8
+https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/0cbc9d3e-615f-4be5-ab69-3ad78150fd1d:SCL2/variant/c9b67689654a63823f9a27576352630a/bandwidth/1095600.m3u8
 
 #EXTINF:-1 tvg-id="0107" tvg-logo="https://cdn.m3u.cl/logo/1733_Canal_13.png" group-title="Chile", Canal 13 (480p)
-https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/91e6a627-3a26-4cc7-a7b9-bac294b036a0:SCL2/variant/ed68044fabc13545b407e1c2beeee886/bandwidth/1623600.m3u8
+https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/0cbc9d3e-615f-4be5-ab69-3ad78150fd1d:SCL2/variant/ed68044fabc13545b407e1c2beeee886/bandwidth/1623600.m3u8
 
 #EXTINF:-1 tvg-id="0107" tvg-logo="https://cdn.m3u.cl/logo/1733_Canal_13.png" group-title="Chile", Canal 13 (720p)
-https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/91e6a627-3a26-4cc7-a7b9-bac294b036a0:SCL2/variant/6111ad30657a583ad044dfe707c7e95d/bandwidth/2305600.m3u8
+https://dai.google.com/linear/hls/pa/event/nthipJzGQY-A-N0t6xCZhA/stream/0cbc9d3e-615f-4be5-ab69-3ad78150fd1d:SCL2/variant/6111ad30657a583ad044dfe707c7e95d/bandwidth/2305600.m3u8
 
 #EXTINF:-1 tvg-id="76" tvg-logo="https://cdn.m3u.cl/logo/76_Canal_2_de_San_Antonio.png" group-title="Chile", Canal 2 de San Antonio | CL
 https://unlimited1-cl-isp.dps.live/canal2/canal2.smil/playlist.m3u8?PlaylistM3UCL
@@ -329,6 +326,9 @@ https://unlimited6-cl.dps.live/c9/c9.smil/playlist.m3u8
 
 #EXTINF:-1 tvg-id="353" tvg-logo="https://cdn.m3u.cl/logo/353_Canal_9_Bio_Bi­o_TV.png" group-title="Chile", Canal 9 Bío Bí­o TV | CL
 https://unlimited1-cl-isp.dps.live/c9/c9.smil/playlist.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="CanalChilote.cl@SD" tvg-logo="https://i.imgur.com/mdYIKyt.png" group-title="Chile", Canal Chilote (720p)
+https://videostream.chileservidores.com:8081/chiloe2/index.m3u8
 
 #EXTINF:-1 tvg-id="1753" tvg-logo="https://cdn.m3u.cl/logo/1753_Canal_Del_Sur.png" group-title="Chile", Canal Del Sur ✪ | CL
 https://oracle.streaminghd.cl/canal-del-sur/canal-del-sur/playlist.m3u8?PlaylistM3UCL
@@ -394,13 +394,13 @@ https://v2.tustreaming.cl/chinachannel/index.m3u8
 https://5eaccbab48461.streamlock.net:1936/8180/8180/playlist.m3u8
 
 #EXTINF:-1 tvg-id="0106" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg" group-title="Chile", CHV (1080p)
-https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/a8b6e712-1bf5-427a-93f4-02066ffa3192:SCL2/variant/3ecb1f7aa4ccd647254f00de9c684afc/bandwidth/5208016.m3u8
+https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/503e0d30-a771-474b-8863-c3084ad5639d:SCL2/variant/3ecb1f7aa4ccd647254f00de9c684afc/bandwidth/5208016.m3u8
 
 #EXTINF:-1 tvg-id="0106" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg" group-title="Chile", CHV (480p)
-https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/a8b6e712-1bf5-427a-93f4-02066ffa3192:SCL2/variant/c982043b06e9e16da9da96377f8df7b3/bandwidth/2019006.m3u8
+https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/503e0d30-a771-474b-8863-c3084ad5639d:SCL2/variant/c982043b06e9e16da9da96377f8df7b3/bandwidth/2019006.m3u8
 
 #EXTINF:-1 tvg-id="0106" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg" group-title="Chile", CHV (720p)
-https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/a8b6e712-1bf5-427a-93f4-02066ffa3192:SCL2/variant/c603bfb7c94bce1fe7af00fa9f9511a5/bandwidth/3294610.m3u8
+https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/503e0d30-a771-474b-8863-c3084ad5639d:SCL2/variant/c603bfb7c94bce1fe7af00fa9f9511a5/bandwidth/3294610.m3u8
 
 #EXTINF:-1 tvg-id="cl-chilevision-deportes" tvg-logo="https://cdn.m3u.cl/logo/1763_CHV_Deportes.png" group-title="Chile", CHV Deportes ✪ | CL
 https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/chvdeportes/chvdeportes.smil/playlist.m3u8?PlaylistM3UCL
@@ -440,6 +440,12 @@ https://unlimited6-cl.dps.live/cm/cm.smil/playlist.m3u8
 
 #EXTINF:-1 tvg-id="81" tvg-logo="https://cdn.m3u.cl/logo/81_Contivision.png" group-title="Chile", Contivision | CL
 https://unlimited2-cl-isp.dps.live/cm/cm.smil/playlist.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="Cooperativa.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/422_Cooperativa.png" group-title="Chile", Cooperativa (720p)
+https://unlimited1-cl-isp.dps.live/coopetv/coopetv.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="1773" tvg-logo="https://cdn.m3u.cl/logo/1773_Cooperativa_Ciencia.png" group-title="Chile", Cooperativa Ciencia | CL
+https://unlimited2-cl-isp.dps.live/cooperativaciencia/cooperativaciencia.smil/playlist.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="1515" tvg-logo="https://cdn.m3u.cl/logo/1515_Corcubio_TV.png" group-title="Chile", Corcubio TV | CL
 http://45.225.95.154:8081/mcg/corcubio/playlist.m3u8?PlaylistM3UCL
@@ -672,6 +678,9 @@ https://vdochile.com:3134/stream/play.m3u8
 #EXTINF:-1 tvg-id="1195" tvg-logo="https://cdn.m3u.cl/logo/1195_La_Chilena_TV.png" group-title="Chile", La Chilena TV ✪ | CL
 https://vdochile.com:3134/hybrid/play.m3u8?PlaylistM3UCL
 
+#EXTINF:-1 tvg-id="LaClave.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1270_La_Clave.png" group-title="Chile", La Clave (720p)
+https://unlimited1-cl-isp.dps.live/laclavetv/laclavetv.smil/playlist.m3u8
+
 #EXTINF:-1 tvg-id="LaComarcaTV.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1698_La_Comarca_TV.png" group-title="Chile", La Comarca TV (720p)
 https://v2.tustreaming.cl/lcomarcatv/index.m3u8
 
@@ -692,9 +701,6 @@ https://redirector.rudo.video/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea
 
 #EXTINF:-1 tvg-id="LaNuestra.cl@SD" tvg-logo="https://i.imgur.com/WExojSG.png" group-title="Chile", La Nuestra (1080p)
 https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/ln/ln.smil/playlist.m3u8
-
-#EXTINF:-1 tvg-id="LaPopularTV.cl@SD" tvg-logo="https://i.imgur.com/AWdgMCC.png" group-title="Chile", La Popular TV (720p)
-https://tv.arkeo.cl:1936/enlacetv1/enlacetv1/playlist.m3u8
 
 #EXTINF:-1 tvg-id="LaRed.cl@SD" tvg-logo="https://i.imgur.com/nJOVM6e.png" group-title="Chile", La Red (1080p)
 http://186.33.57.100:8000/play/a2sz/index.m3u8
@@ -741,14 +747,23 @@ https://v2.tustreaming.cl/maulevisiontv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
 https://unlimited1-cl-isp.dps.live/mega/mega.smil/playlist.m3u8
 
+#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
+https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8
+
 #EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://i.imgur.com/RlZfR84.png" group-title="Chile", Mega (Chile) (1080p)
 http://tr.live.clarovtrcdn.vtrplay.com/megahdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD
+
+#EXTINF:-1 tvg-id="cl-mega-2" tvg-logo="https://i.imgur.com/c1ME00r.png" group-title="Chile", Mega 2 (1080p)
+http://15.204.196.147:22880/MEGA2-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8
+
+#EXTINF:-1 tvg-id="MegaFiccion.cl@SD" tvg-logo="https://i.imgur.com/aQdhJie.png" group-title="Chile", Mega Ficcion (1080p)
+http://15.204.196.147:22880/MEGAFICCION-MEGAMEDIA-EE.UU-PROVEEDOR/index.m3u8
 
 #EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://cdn.m3u.cl/logo/455_Mega.png" group-title="Chile", Mega ✪ | CL
 https://unlimited2-cl-isp.dps.live/mega/mega.smil/playlist.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="cl-mega-noticias" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/MegaNoticias2026.png/330px-MegaNoticias2026.png" group-title="Chile", Meganoticias [CL]
-https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="MeganoticiasAhora.cl@SD" tvg-logo="https://i.imgur.com/JCVEqTc.png" group-title="Chile", Meganoticias Ahora (1080p)
+http://15.204.196.147:22880/MEGANOTICIA-MEGAMEDIA-EE.UU-PROVEEDOR/video.m3u8
 
 #EXTINF:-1 tvg-id="MiRadioTV.cl@SD" tvg-logo="https://i.imgur.com/XEpLWJw.png" group-title="Chile", Mi Radio TV (1080p)
 https://scl.edge.grupoz.cl/miradio2/live/playlist.m3u8
@@ -1212,6 +1227,9 @@ https://unlimited1-us.dps.live/thema/thema.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="326" tvg-logo="https://cdn.m3u.cl/logo/326_ThemaTV.png" group-title="Chile", ThemaTV | CL
 https://unlimited1-cl-isp.dps.live/thema/thema.smil/playlist.m3u8?PlaylistM3UCL
 
+#EXTINF:-1 tvg-id="TLCLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/TLC_Logo.svg/960px-TLC_Logo.svg.png" group-title="Chile", TLC Latin America (1080p)
+http://38.134.250.110:8000/play/a00n/index.m3u8
+
 #EXTINF:-1 tvg-id="TNE.cl@SD" tvg-logo="https://i.imgur.com/8QbvXva.png" group-title="Chile", TNE (720p) [Not 24/7]
 https://v2.tustreaming.cl/tnetv/index.m3u8
 
@@ -1244,6 +1262,9 @@ https://cdnbarinas.tvzamora.com/tvchile/index.m3u8
 
 #EXTINF:-1 tvg-id="491" tvg-logo="https://cdn.m3u.cl/logo/491_TV_Chile.png" group-title="Chile", TV Chile ✪ | CL
 https://mdstrm.com/live-stream-playlist/533adcc949386ce765657d7c.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="332" tvg-logo="https://cdn.m3u.cl/logo/332_TV_Costa.png" group-title="Chile", TV Costa | CL
+https://tvcosta.gleeze.com/memfs/39cef946-1aac-4418-8df8-6d8ff6d0a680.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="329" tvg-logo="https://cdn.m3u.cl/logo/329_TV_Elqui.png" group-title="Chile", TV Elqui | CL
 https://panel.tvstream.cl:1936/campu/campu/playlist.m3u8?PlaylistM3UCL
@@ -1285,7 +1306,7 @@ https://v1.tustreaming.cl/tv5linares/index.m3u8
 https://origin.skarnetchile.com:8081/tvm-hd/index.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="0104" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/55/Canal_tvn.png" group-title="Chile", TVN
-https://mdstrm.com/live-stream-playlist/57a498c4d7b86d600e5461cb.m3u8?access_token=oYrFeF3yKxvmJw53cDVq3ZcWFloKBYkiODhGY9cHkaQJ8QTreT0oIFVyKRt6aMmzY1Vgo89snX2
+https://mdstrm.com/live-stream-playlist/57a498c4d7b86d600e5461cb.m3u8?access_token=7M4U55WNnoilBYgwd7lwfXThr7AKnCH0ruRdWKRE19BNKcekB60DnS3ADyXgmNLotC3b0YcK9xk
 
 #EXTINF:-1 tvg-id="cl-tvn-24horas" tvg-logo="https://cdn.m3u.cl/logo/448_TVN_24_Horas.png" group-title="Chile", TVN 24 Horas ✪ | CL
 https://mdstrm.com/live-stream-playlist/689ba606ecfe7915e1f8f741.m3u8?PlaylistM3UCL
