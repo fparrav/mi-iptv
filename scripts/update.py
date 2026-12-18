@@ -790,6 +790,25 @@ def main():
     if regrouped:
         print(f"Regrouped {regrouped} channels under 'Chile'")
 
+    # alpox lista "Meganoticias [CL]" con el feed principal de Mega
+    # (mega.smil en pantera1); el feed real de Meganoticias (host MEGAMEDIA)
+    # está muerto. Relabelamos a Mega el contenido que realmente sirve.
+    mega_logo = ""
+    for ds in config.get("dynamic_streams", []):
+        if ds.get("tvg_id") == "cl-mega":
+            mega_logo = ds.get("tvg_logo", "")
+            break
+    relabeled = 0
+    for ch in all_channels:
+        if ch.tvg_id == "cl-mega-noticias" and "/mega/mega.smil" in ch.url:
+            ch.name = "Mega"
+            ch.tvg_id = "cl-mega"
+            if mega_logo:
+                ch.tvg_logo = mega_logo
+            relabeled += 1
+    if relabeled:
+        print(f"Relabeled {relabeled} Meganoticias -> Mega (feed mega.smil)")
+
     # Drop static Chilean streams that no longer serve an M3U
     filtered = filter_dead_streams(filtered)
 
