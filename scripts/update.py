@@ -709,15 +709,11 @@ def main():
                 ch, {"families": families, "exclusions": {}}
             )
             if canonical_id:
-                if ch.tvg_id and not ch.tvg_id.startswith("cl-") and ch.tvg_id != canonical_id:
-                    # Channel has a non-cl-* ID (hash or source-native) -> override
+                if ch.tvg_id != canonical_id:
+                    # Source-native or legacy id -> override with the family canonical
                     ch.tvg_id = canonical_id
                     remapped += 1
-                elif not ch.tvg_id:
-                    # Channel got no tvg-id yet (shouldn't happen, but be safe)
-                    ch.tvg_id = canonical_id
-                    remapped += 1
-                # else: already has the right cl-* ID or an EPG mapping ID -> keep
+                # else: already has the family canonical id
         print(f"Remapped {remapped} channels to canonical IDs (alias mapping)")
 
     # Sort

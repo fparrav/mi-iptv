@@ -39,9 +39,11 @@
                 "chv|hd|alt.",
                 "chv|hd|santiago",
                 "chilevision (1080p)",
-                "chilevision"
+                "chilevision",
+                "chv|cl",
+                "chv ✪|cl"
             ],
-            "canonical_id": "cl-chilevision",
+            "canonical_id": "0106",
             "canonical_name": "Chilevisión"
         },
         "cl-chilevision-noticias": {
@@ -50,7 +52,7 @@
                 "chv noticias [cl]",
                 "chilevision noticias"
             ],
-            "canonical_id": "cl-chilevision-noticias",
+            "canonical_id": "0207",
             "canonical_name": "CHV Noticias"
         },
         "cl-chilevision-deportes": {
