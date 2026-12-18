@@ -32,8 +32,12 @@
     }
   ],
   "default_country": "CL",
-  "enabled_groups": ["all"],
-  "dead_hosts": ["15.204.246.24"],
+  "enabled_groups": [
+    "all"
+  ],
+  "dead_hosts": [
+    "15.204.246.24"
+  ],
   "dead_urls": [
     "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL"
   ],
@@ -51,7 +55,21 @@
       "tvg_id": "0104",
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/5/55/Canal_tvn.png",
       "group_title": "Chile",
-      "country": "CL"
+      "country": "CL",
+      "resolutions": [
+        [
+          1920,
+          1080
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          854,
+          480
+        ]
+      ]
     },
     {
       "name": "chv-live",
@@ -60,7 +78,20 @@
       "embed": "chv",
       "referer": "https://www.chilevision.cl/",
       "event_id": "R6cwOFyHQXaW6-kMcfWYKA",
-      "resolutions": [[1920, 1080], [1280, 720], [854, 480]],
+      "resolutions": [
+        [
+          1920,
+          1080
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          854,
+          480
+        ]
+      ],
       "tvg_id": "0106",
       "tvg_name": "CHV",
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg",
@@ -74,7 +105,20 @@
       "embed": "13cl",
       "referer": "https://www.13.cl/",
       "event_id": "nthipJzGQY-A-N0t6xCZhA",
-      "resolutions": [[1280, 720], [854, 480], [640, 360]],
+      "resolutions": [
+        [
+          1280,
+          720
+        ],
+        [
+          854,
+          480
+        ],
+        [
+          640,
+          360
+        ]
+      ],
       "tvg_id": "0107",
       "tvg_name": "Canal 13",
       "tvg_logo": "https://cdn.m3u.cl/logo/1733_Canal_13.png",

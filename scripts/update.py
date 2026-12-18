@@ -153,46 +153,95 @@ def fetch_source(url: str, timeout: int = 30) -> Optional[str]:
         return None
 
 
-def fetch_tvn_live(meta: dict) -> Optional["Channel"]:
-    """Fetch TVN's live m3u8 URL by scraping live.tvn.cl for the current access_token.
+def fetch_tvn_live(meta: dict) -> list["Channel"]:
+    """Scrape live.tvn.cl for the current mdstrm token and pin per-resolution variants.
 
-    TVN hardcodes a long-lived Mediastream access_token in live.tvn.cl. This scraper
-    extracts it so the playlist always has a valid token without needing Playwright.
+    live.tvn.cl hardcodes the mdstrm URL with a long-lived access_token (<9h).
+    That URL redirects to a Google DAI master (live-stream-gdai) with one
+    variant per resolution. Returns the auto entry (mdstrm master) plus one
+    channel per requested resolution. Config keys: tvg_name, tvg_id, tvg_logo,
+    resolutions (list of [w, h]), plus Channel metadata.
     """
+    name = meta.get("tvg_name", "TVN")
+    headers = {
+        "User-Agent": UA_BROWSER,
+        "Referer": "https://www.tvn.cl/en-vivo",
+        "Origin": "https://www.tvn.cl",
+    }
     try:
-        resp = requests.get(
-            "https://live.tvn.cl",
-            timeout=15,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
-                "Referer": "https://www.tvn.cl/en-vivo",
-                "Origin": "https://www.tvn.cl",
-            },
-        )
+        resp = requests.get("https://live.tvn.cl", timeout=15, headers=headers)
         resp.raise_for_status()
         token_match = re.search(r"access_token:\s*'([^']+)'", resp.text)
         id_match = re.search(r"id:\s*'([0-9a-f]{24})'", resp.text)
         if not token_match:
             print("   [WARN] TVN live: access_token not found in live.tvn.cl")
-            return None
+            return []
         token = token_match.group(1)
         stream_id = id_match.group(1) if id_match else "57a498c4d7b86d600e5461cb"
-        url = f"https://mdstrm.com/live-stream-playlist/{stream_id}.m3u8?access_token={token}"
-        return Channel(
-            name=meta.get("tvg_name", "TVN"),
-            tvg_id=meta.get("tvg_id", ""),
-            tvg_name=meta.get("tvg_name", "TVN"),
-            tvg_logo=meta.get("tvg_logo", ""),
-            group_title=meta.get("group_title", "Chile"),
-            country=meta.get("country", "CL"),
-            url=url,
-        )
+        mdstrm_url = f"https://mdstrm.com/live-stream-playlist/{stream_id}.m3u8?access_token={token}"
     except requests.RequestException as e:
         print(f"   [WARN] TVN live scraper failed: {e}")
-        return None
+        return []
+
+    base = dict(
+        tvg_id=meta.get("tvg_id", ""),
+        tvg_name=name,
+        tvg_logo=meta.get("tvg_logo", ""),
+        group_title=meta.get("group_title", "Chile"),
+        country=meta.get("country", "CL"),
+    )
+    channels = [Channel(name=name, url=mdstrm_url, **base)]
+
+    try:
+        r = requests.get(
+            mdstrm_url, timeout=15,
+            headers={"User-Agent": UA_BROWSER, "Referer": "https://live.tvn.cl/"},
+        )
+        r.raise_for_status()
+        variants = []
+        res = None
+        for line in r.text.splitlines():
+            line = line.strip()
+            rm = re.search(r"RESOLUTION=(\d+)x(\d+)", line)
+            if rm:
+                res = (int(rm.group(1)), int(rm.group(2)))
+            elif res and line.startswith("http"):
+                variants.append((*res, line))
+                res = None
+    except requests.RequestException as e:
+        print(f"   [WARN] TVN DAI master failed: {e}")
+        return channels
+
+    for w, h in meta.get("resolutions", [[1920, 1080], [1280, 720], [854, 480]]):
+        url = next((u for rw, rh, u in variants if (rw, rh) == (w, h)), None)
+        if not url:
+            print(f"   [WARN] TVN: no variant {w}x{h}")
+            continue
+        channels.append(Channel(name=f"{name} ({h}p)", url=url, **base))
+    return channels
 
 
 UA_BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+
+# TVN: el token mdstrm vence en <9h y las apps cachean la playlist una vez al
+# día (UHF). Las entradas apuntan a wrappers estables (output/tvn-live*.m3u8,
+# en Pages) que el cron horario mantiene con las URLs vigentes: auto + una
+# por calidad, todas agrupadas bajo tvg-id 0104.
+TVN_PAGES_BASE = "https://fparrav.github.io/mi-iptv/output"
+TVN_WRAPPERS = {
+    "TVN": "tvn-live.m3u8",
+    "TVN (1080p)": "tvn-live-1080.m3u8",
+    "TVN (720p)": "tvn-live-720.m3u8",
+    "TVN (480p)": "tvn-live-480.m3u8",
+}
+
+
+def write_tvn_wrapper(path: "Path", stream_url: str) -> None:
+    """Escribe un wrapper estable tvn-live*.m3u8 con la URL vigente."""
+    content = f"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2500000\n{stream_url}\n"
+    if not path.exists() or path.read_text() != content:
+        path.write_text(content)
+        print(f"TVN wrapper escrito: {path.name}")
 
 
 def resolve_dai_variants(event_id: str) -> list:
@@ -703,6 +752,14 @@ def main():
         for ch in dynamic_channels:
             ch.channel_id = compute_channel_id(ch, epg_mapping)
         all_channels.extend(dynamic_channels)
+
+    # TVN: las entradas apuntan a wrappers estables (token mdstrm/DAI de <9h)
+    out_dir = output_path.parent
+    for ch in all_channels:
+        if ch.tvg_id == "0104" and ch.name in TVN_WRAPPERS:
+            fname = TVN_WRAPPERS[ch.name]
+            write_tvn_wrapper(out_dir / fname, ch.url)
+            ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
     # Add individual streams
     if streams:

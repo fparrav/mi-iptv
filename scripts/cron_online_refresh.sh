@@ -16,12 +16,12 @@ if .venv/bin/python scripts/update_online_token.py; then
     exit 0
 fi
 
-if git diff --quiet output/playlist.m3u; then
+if git diff --quiet -- output/playlist.m3u 'output/tvn-live*.m3u8'; then
     echo "[ok] sin cambios que pushear"
     exit 0
 fi
 
-git add output/playlist.m3u
+git add output/playlist.m3u 'output/tvn-live*.m3u8'
 git commit -q -m "chore: refresh live URLs (TVN/CHV/13/Mega) [rpi1]"
 if git push -q origin main; then
     echo "[ok] URLs en vivo renovadas y pusheadas"

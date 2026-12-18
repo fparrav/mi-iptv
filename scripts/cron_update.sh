@@ -14,12 +14,12 @@ for attempt in 1 2; do
 
     .venv/bin/python scripts/update.py
 
-    if git diff --quiet output/playlist.m3u; then
+    if git diff --quiet -- output/playlist.m3u 'output/tvn-live*.m3u8'; then
         echo "[ok] playlist sin cambios — nada que pushear"
         exit 0
     fi
 
-    git add output/playlist.m3u
+    git add output/playlist.m3u 'output/tvn-live*.m3u8'
     git commit -q -m "chore: update IPTV playlist [rpi1]"
     if git push -q origin main; then
         echo "[ok] playlist actualizada y pusheada"

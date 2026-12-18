@@ -22,13 +22,15 @@ import requests
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
-from update import fetch_tvn_live, fetch_rudo_live, UA_BROWSER  # noqa: E402
+from update import (
+    fetch_tvn_live,
+    fetch_rudo_live,
+    UA_BROWSER,
+    TVN_WRAPPERS,
+    TVN_PAGES_BASE,
+)  # noqa: E402
 
 PLAYLIST = REPO_ROOT / "output" / "playlist.m3u"
-
-TVN_URL_RE = re.compile(
-    r"https://mdstrm\.com/live-stream-playlist/57a498c4d7b86d600e5461cb\.m3u8\?[^\s\"']+"
-)
 
 # (nombre, event id DAI, meta para fetch_rudo_live)
 DAI_CHANNELS = [
@@ -75,16 +77,30 @@ def main() -> int:
     text = PLAYLIST.read_text()
     changed = False
 
-    # --- TVN (token mdstrm) ---
-    m = TVN_URL_RE.search(text)
-    if m and not probe(m.group(0), referer="https://live.tvn.cl/"):
-        print("[dead] TVN: token mdstrm inválido")
-        ch = fetch_tvn_live({"tvg_name": "TVN"})
-        if ch and ch.url != m.group(0):
-            text = text.replace(m.group(0), ch.url)
-            changed = True
-            print("[fix]  TVN: token renovado")
-    elif m:
+    # --- TVN (token mdstrm detrás de wrappers estables tvn-live*.m3u8) ---
+    chans = fetch_tvn_live({"tvg_name": "TVN", "tvg_id": "0104"})
+    if not chans:
+        print("[warn] TVN: scraper falló")
+    else:
+        for ch in chans:
+            fname = TVN_WRAPPERS.get(ch.name)
+            if not fname:
+                continue
+            wpath = REPO_ROOT / "output" / fname
+            content = f"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2500000\n{ch.url}\n"
+            if not wpath.exists() or wpath.read_text() != content:
+                wpath.write_text(content)
+                changed = True
+                print(f"[fix]  TVN wrapper {fname}")
+            stable = f"{TVN_PAGES_BASE}/{fname}"
+            new_text = re.sub(
+                rf'(#EXTINF:-1 tvg-id="0104"[^\n]*, {re.escape(ch.name)}\n)https://[^\s"\']+',
+                rf"\g<1>{stable}",
+                text,
+            )
+            if new_text != text:
+                text = new_text
+                changed = True
         print("[ok]   TVN")
 
     # --- CHV / Canal 13 (Google DAI vía rudo) ---
