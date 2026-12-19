@@ -736,7 +736,7 @@ https://iptv.intersurtv.cl/intersur_mauletv/index.fmp4.m3u8?PlaylistM3UCL
 https://v2.tustreaming.cl/maulevisiontv/index.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
-https://fparrav.github.io/mi-iptv/output/mega-live.m3u8
+https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8
 
 #EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
 https://fparrav.github.io/mi-iptv/output/mega-live.m3u8
@@ -851,6 +851,9 @@ https://183.giatvcdn.com/giatvplayout7/giatv-208727/playlist.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="1630" tvg-logo="https://cdn.m3u.cl/logo/1630_Poesia_TV.png" group-title="Chile", Poesia TV ✪ | CL
 https://5eaccbab48461.streamlock.net:1936/8034/8034/playlist.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="PolarTV.cl@SD" tvg-logo="https://i.imgur.com/4exfvPt.png" group-title="Chile", Polar TV (Chile) (1080p)
+https://polartv.webredirect.org/memfs/319ac83c-e602-4e91-8104-2b5501380b5e.m3u8
 
 #EXTINF:-1 tvg-id="31" tvg-logo="https://cdn.m3u.cl/logo/31_Portal_FoxMix.png" group-title="Chile", Portal FoxMix ✪ | CL
 https://panel.tvstream.cl:1936/8040/8040/playlist.m3u8?PlaylistM3UCL
@@ -1127,6 +1130,9 @@ https://pantera1-100gb-cl-movistar.dps.live/smtv/smtv.smil/playlist.m3u8
 
 #EXTINF:-1 tvg-id="368" tvg-logo="https://cdn.m3u.cl/logo/368_Santa_Maria_TV.png" group-title="Chile", Santa Maria TV | CL
 https://unlimited2-cl-isp.dps.live/smtv/smtv.smil/playlist.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="SensacionCosta.cl@SD" tvg-logo="https://i.imgur.com/oYQoWAB.png" group-title="Chile", Sensacion Costa (1080p)
+https://tvcosta.gleeze.com/memfs/4d48db09-0b1e-4803-8da7-22be388bdd7e.m3u8
 
 #EXTINF:-1 tvg-id="Sextavision.cl@SD" tvg-logo="https://i.imgur.com/mwUZBU9.png" group-title="Chile", Sextavision (1080p)
 https://5ff3d9babae13.streamlock.net/fzkqsdfray/fzkqsdfray/playlist.m3u8

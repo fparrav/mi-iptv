@@ -154,7 +154,7 @@ def main() -> int:
 
     for name, event, meta in DAI_CHANNELS:
         chans = fetch_rudo_live(meta)
-        apply_wrappers(chans, f"https://origin.dpsgo.com/ssai/event/{event}/master.m3u8")
+        apply_wrappers(chans)
         print(f"[ok]   {name} ({len(chans)} variantes)")
 
     mega = fetch_rudo_live(
