@@ -130,13 +130,14 @@ def main() -> int:
                     changed = True
 
     # --- CHV / Canal 13 / Mega: wrappers estables por señal ---
-    def apply_wrappers(chans):
+    def apply_wrappers(chans, master_url=None):
         nonlocal text, changed
         for ch in chans:
             fname = CHANNEL_WRAPPERS.get(ch.name)
             if not fname:
                 continue
-            content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, ch.url)}\n{ch.url}\n"
+            inner = master_url or ch.url
+            content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, inner)}\n{inner}\n"
             wp = REPO_ROOT / "output" / fname
             if not wp.exists() or wp.read_text() != content:
                 wp.write_text(content)
@@ -153,7 +154,7 @@ def main() -> int:
 
     for name, event, meta in DAI_CHANNELS:
         chans = fetch_rudo_live(meta)
-        apply_wrappers(chans)
+        apply_wrappers(chans, f"https://origin.dpsgo.com/ssai/event/{event}/master.m3u8")
         print(f"[ok]   {name} ({len(chans)} variantes)")
 
     mega = fetch_rudo_live(

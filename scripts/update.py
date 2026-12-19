@@ -863,12 +863,23 @@ def main():
         )
         all_channels.append(auto_ch)
 
-    # CHV / Canal 13 / Mega: wrappers estables por señal
+    # CHV / Canal 13 / Mega: wrappers estables por señal.
+    # Inner de CHV/13 = master dpsgo del evento (estable, sin token): la
+    # variante DAI rota en <1h y los UUID viejos dan 410; el master siempre
+    # resuelve la variante vigente en cada fetch del player.
+    DPSGO_MASTER = {
+        "CHV": "R6cwOFyHQXaW6-kMcfWYKA",
+        "Canal 13": "nthipJzGQY-A-N0t6xCZhA",
+    }
     for ch in all_channels:
         fname = CHANNEL_WRAPPERS.get(ch.name)
         if not fname:
             continue
-        content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, ch.url)}\n{ch.url}\n"
+        inner = ch.url
+        for prefix, ev in DPSGO_MASTER.items():
+            if ch.name.startswith(prefix):
+                inner = f"https://origin.dpsgo.com/ssai/event/{ev}/master.m3u8"
+        content = f"#EXTM3U\n#EXT-X-STREAM-INF:{wrapper_attrs(ch.name, inner)}\n{inner}\n"
         wp = out_dir / fname
         if not wp.exists() or wp.read_text() != content:
             wp.write_text(content)
