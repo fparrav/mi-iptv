@@ -36,7 +36,10 @@
     "all"
   ],
   "dead_hosts": [
-    "15.204.246.24"
+    "15.204.246.24",
+    "d1ujfw1zyymzyd.cloudfront.net",
+    "d82pyvmcw2kdc.cloudfront.net",
+    "barinaslive1.boldmss.com"
   ],
   "dead_urls": [
     "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/13popup/13popup.smil/playlist.m3u8?PlaylistM3UCL",
