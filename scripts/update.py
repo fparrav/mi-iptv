@@ -279,7 +279,7 @@ def tvn_wrapper_attrs(name: str, url: str) -> str:
 # La CDN de mdstrm gatea los segmentos por User-Agent (solo Chrome pasa; UHF/VLC
 # reciben 403). Un nginx en rpi1 (:8090, router iptv/cdn en traefik) inyecta el
 # UA y reescribe el host de los playlists, así que el player solo ve LAN.
-TVN_PROXY_PREFIX = "http://iptv/cdn"
+TVN_PROXY_PREFIX = "http://iptv.lan/cdn"
 
 
 def tvn_proxy_url(url: str) -> str:
