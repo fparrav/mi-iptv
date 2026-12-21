@@ -6,18 +6,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
+          set +e
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
           code() { curl -s -o /dev/null -w "%{http_code}" -A "$UA" --max-time 20 "$@"; }
           PAGE=$(curl -s -A "$UA" --max-time 20 https://live.tvn.cl)
+          echo "== live.tvn.cl status: $(code https://live.tvn.cl) body_len=${#PAGE}"
           TOKEN=$(printf '%s' "$PAGE" | grep -oE "access_token: *'[^']+'" | head -1 | sed "s/.*'\(.*\)'/\1/")
           SID=$(printf '%s' "$PAGE" | grep -oE "id: *'[0-9a-f]{24}'" | head -1 | grep -oE "[0-9a-f]{24}")
-          echo "== live.tvn.cl: $(code https://live.tvn.cl) (token_len=${#TOKEN} sid=${SID:-none})"
+          echo "   token_len=${#TOKEN:-0} sid=${SID:-none}"
           echo "== mdstrm playlist: $(code "https://mdstrm.com/live-stream-playlist/${SID:-57a498c4d7b86d600e5461cb}.m3u8?access_token=${TOKEN}")"
           echo "== rudo.video/live/chv: $(code -H 'Referer: https://www.chilevision.cl/' https://rudo.video/live/chv)"
           echo "== dpsgo CHV master: $(code https://origin.dpsgo.com/ssai/event/R6cwOFyHQXaW6-kMcfWYKA/master.m3u8)"
           echo "== dpsgo 13CL master: $(code https://origin.dpsgo.com/ssai/event/nthipJzGQY-A-N0t6xCZhA/master.m3u8)"
           for w in chv-live-1080 c13-live-720 mega-live tvn-live-1080; do
             U=$(curl -s "https://fparrav.github.io/mi-iptv/output/${w}.m3u8" | grep -oE 'https?://[^ ]+' | head -1)
-            echo "== wrapper ${w} -> ${U:0:70}...: $(code "$U")"
+            echo "== wrapper ${w} -> ${U:0:70}: $(code "$U")"
           done
           echo "== youtube.com: $(code https://www.youtube.com)"
+          echo "== m3u.cl: $(code -H 'Referer: https://m3u.cl/' https://m3u.cl/lista/CL.m3u)"
+          exit 0
