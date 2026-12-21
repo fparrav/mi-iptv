@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
-# Refresco de las URLs en vivo (TVN, CHV, Canal 13, Mega, CNN Chile).
-#
-# Corre en dos máquinas con reparto por egreso (tests 2026-12-21):
-#   - rpi1 (IP residencial): cron horario con --only-tvn. live.tvn.cl y
-#     mdstrm.com solo responden desde IP residencial (Oracle: 403, GitHub
-#     Actions: 403).
-#   - fptraccar (Oracle A1): cron cada 10 min con --skip-tvn. rudo.video,
-#     origin.dpsgo.com, dai.google.com, dps.live y YouTube responden 200.
-#
-# Sondea/renueva y, si hay cambios, commitea y pushea. Hay dos pushers a
-# main: el commit se reintenta con re-fetch desde origin (patrón
-# cron_update.sh); peor caso se resuelve en la corrida siguiente.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TAG="[$(hostname -s 2>/dev/null || echo cron)]"

@@ -1,25 +1,3 @@
-#!/usr/bin/env python3
-"""
-Verifica y renueva las URLs en vivo de los canales con señal online en
-output/playlist.m3u: TVN (token mdstrm), CHV y Canal 13 (Google DAI vía
-rudo.video) y Mega (dps.live).
-
-Modo verificación (pensado para máquinas con IP residencial, donde mdstrm
-no devuelve 403): sondea cada URL fijada en la playlist y solo re-extrae
-y reescribe las que estén muertas, usando los mismos scrapers que update.py.
-
-Flags (reparto rpi1 ↔ fptraccar, ver openspec offload-live-refresh-fptraccar):
-  --only-tvn  refresca solo TVN (rpi1: live.tvn.cl y mdstrm.com solo
-              responden desde IP residencial; Oracle recibe 403)
-  --skip-tvn  refresca todo salvo TVN (fptraccar: rudo.video, dpsgo,
-              dai.google, dps.live y YouTube responden 200 desde Oracle)
-
-Exit codes:
-  0 — todas las URLs vivas, sin cambios
-  1 — se renovaron URLs (el llamador debe hacer git commit)
-  2 — error irrecuperable
-"""
-
 import argparse
 import re
 import sys
@@ -44,8 +22,7 @@ from update import (
 
 PLAYLIST = REPO_ROOT / "output" / "playlist.m3u"
 
-# (nombre, event id DAI, meta para fetch_rudo_live)
-DAI_CHANNELS = [
+DAI_CHANNELS: list[tuple[str, str, dict]] = [
     (
         "CHV",
         "R6cwOFyHQXaW6-kMcfWYKA",
@@ -74,7 +51,6 @@ MEGA_URL_RE = re.compile(r"https://[a-z0-9-]+\.dps\.live/mega/mega\.smil/playlis
 
 
 def probe(url: str, referer: str = "") -> bool:
-    """True si la URL responde un playlist M3U válido."""
     headers = {"User-Agent": UA_BROWSER}
     if referer:
         headers["Referer"] = referer
@@ -105,7 +81,6 @@ def main() -> int:
     text = PLAYLIST.read_text()
     changed = False
 
-    # --- TVN (token mdstrm detrás de wrappers estables tvn-live*.m3u8) ---
     if not args.skip_tvn:
         chans = fetch_tvn_live({"tvg_name": "TVN", "tvg_id": "0104"})
         if not chans:
@@ -131,7 +106,6 @@ def main() -> int:
                     text = new_text
                     changed = True
             print("[ok]   TVN")
-            # wrapper auto aplanado (3 variantes → media) + entrada en playlist
             auto_lines = [
                 (tvn_wrapper_attrs(c.name, c.url), tvn_proxy_url(c.url))
                 for c in chans if c.name in TVN_WRAPPERS
@@ -153,7 +127,6 @@ def main() -> int:
                         text = text[:idx] + auto_entry + text[idx:]
                         changed = True
 
-    # --- CHV / Canal 13 / Mega: wrappers estables por señal ---
     if not args.only_tvn:
 
         def apply_wrappers(chans, master_url=None):
@@ -189,7 +162,6 @@ def main() -> int:
         apply_wrappers(mega)
         print(f"[ok]   Mega ({len(mega)})")
 
-        # --- CNN Chile (live de YouTube; solo existe cuando el canal está en vivo) ---
         m = re.search(r"#EXTINF:-1 [^\n]*, CNN Chile\n(https://[^\s\"']+)", text)
         if m:
             if probe(m.group(1)):
