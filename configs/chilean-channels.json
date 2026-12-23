@@ -97,8 +97,18 @@
                 "mega 2",
                 "mega 2 (720p)"
             ],
-            "canonical_id": "cl-mega-2",
+            "canonical_id": "0109",
             "canonical_name": "Mega 2"
+        },
+        "cl-mega-ficcion": {
+            "aliases": [
+                "mega ficcion",
+                "mega ficción",
+                "mega ficcion (1080p)",
+                "mega ficción (1080p)"
+            ],
+            "canonical_id": "0121",
+            "canonical_name": "Mega Ficción"
         },
         "cl-canal13": {
             "aliases": [

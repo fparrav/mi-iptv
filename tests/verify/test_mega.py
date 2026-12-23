@@ -101,3 +101,13 @@ def test_senales_megamedia(tmp_path, monkeypatch):
 
     assert [c.name for c in channels] == ["Senal", "Senal (360p)"]
     assert "http://iptv.lan/cdn/x/v/360.m3u8" in (tmp_path / "s-live-360.m3u8").read_text()
+
+
+@pytest.mark.scenario("Mega 2 y Mega Ficción con programación")
+@pytest.mark.parametrize("name,guide_id", [("Mega 2 (1080p)", "0109"), ("Mega Ficcion (1080p)", "0121")])
+def test_canales_hermanos_con_programacion(name, guide_id):
+    mapping = update._load_channel_mapping()
+
+    found = update.match_family(update.Channel(name=name), mapping)
+
+    assert found == guide_id
