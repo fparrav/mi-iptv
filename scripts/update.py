@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""
-IPTV Playlist Aggregator
-
-Fetches channels from multiple M3U sources, deduplicates, curates,
-and outputs a single clean M3U playlist.
-"""
 
 import concurrent.futures
 import hashlib
@@ -22,7 +16,6 @@ import requests
 
 
 def _load_channel_mapping() -> Dict[str, Any]:
-    """Load the chilean-channels.json data file."""
     base_dir = Path(os.path.dirname(__file__)).parent / "configs"
     path = base_dir / "chilean-channels.json"
     if not path.exists():
@@ -33,7 +26,6 @@ def _load_channel_mapping() -> Dict[str, Any]:
 
 
 def _strip_diacritics(text: str) -> str:
-    """Remove diacritical marks (a->a, e->e, n->n, etc.)."""
     import unicodedata
     nfkd = unicodedata.normalize("NFD", text)
     return "".join(
@@ -42,29 +34,14 @@ def _strip_diacritics(text: str) -> str:
 
 
 def _normalize_for_lookup(text: str) -> str:
-    """Normalize text for alias-table lookup.
-
-    Applies lowercase + diacritics stripping to match the pre-normalized
-    aliases stored in chilean-channels.json.  No substring/contains
-    matching -- only exact equality against verified entries.
-    """
     if not text:
         return ""
     normalized = _strip_diacritics(text.lower().strip())
-    # Strip spaces around pipes: pipe normalization in _normalize_for_lookup
     normalized = re.sub(r'\s*\|\s*', '|', normalized)
     return normalized
 
 
 def match_family(channel: "Channel", mapping: Dict[str, Any]) -> Optional[str]:
-    """Return the canonical_id of the family that exactly matches this
-    channel's name, or None if no match.
-
-    Matching is EXACT -- against the pre-normalized alias list only.
-    No substring/contains matching: a "contains 'TVN'" rule would also
-    match TVMax, TVNews, etc., which is exactly what the exclusion list
-    exists to prevent.
-    """
     if not mapping or not channel.name:
         return None
 
@@ -78,13 +55,6 @@ def match_family(channel: "Channel", mapping: Dict[str, Any]) -> Optional[str]:
 
 
 def is_excluded(channel: "Channel", mapping: Dict[str, Any]) -> bool:
-    """Return True if the channel matches an exclusion rule.
-
-    Exclusion rules prevent Chilean-family matching for international
-    channels with similar names (e.g., 24 Horas Spain != TVN 24 Horas).
-    The primary check is tvg_id suffix heuristics (iptv-org convention:
-     .es@, .mx@, .ar@, etc.); fallback to pattern text matching.
-    """
     if not mapping or not channel.name:
         return False
 
@@ -95,13 +65,11 @@ def is_excluded(channel: "Channel", mapping: Dict[str, Any]) -> bool:
         pattern = (rule.get("pattern") or "").lower()
         tvg_hint = (rule.get("tvg_id_hint") or "").strip(".")
 
-        # Check tvg_id hint first (strongest signal)
         if tvg_hint and tvg_hint not in tvg_id:
-            continue   # hint doesn't match, skip this rule
+            continue
         elif tvg_hint and tvg_hint in tvg_id:
-            return True   # strong signal: exclude
+            return True
 
-        # Fallback: check pattern text against name
         if pattern and pattern in excluded_name:
             return True
     return False
@@ -109,7 +77,6 @@ def is_excluded(channel: "Channel", mapping: Dict[str, Any]) -> bool:
 
 @dataclass
 class Channel:
-    """Represents a single TV channel."""
     name: str = ""
     tvg_id: str = ""
     tvg_name: str = ""
@@ -122,7 +89,6 @@ class Channel:
     is_dynamic: bool = False
 
     def to_m3u_line(self) -> str:
-        """Convert channel to M3U EXTINF line."""
         attrs = []
         if self.tvg_id:
             attrs.append(f'tvg-id="{self.tvg_id}"')
@@ -141,7 +107,6 @@ class Channel:
 
 
 def fetch_source(url: str, timeout: int = 30) -> Optional[str]:
-    """Download content from a URL."""
     try:
         resp = requests.get(url, timeout=timeout, headers={
             "User-Agent": "IPTV-Aggregator/1.0"
@@ -154,14 +119,6 @@ def fetch_source(url: str, timeout: int = 30) -> Optional[str]:
 
 
 def fetch_tvn_live(meta: dict) -> list["Channel"]:
-    """Scrape live.tvn.cl for the current mdstrm token and pin per-resolution variants.
-
-    live.tvn.cl hardcodes the mdstrm URL with a long-lived access_token (<9h).
-    That URL redirects to a Google DAI master (live-stream-gdai) with one
-    variant per resolution. Returns the auto entry (mdstrm master) plus one
-    channel per requested resolution. Config keys: tvg_name, tvg_id, tvg_logo,
-    resolutions (list of [w, h]), plus Channel metadata.
-    """
     name = meta.get("tvg_name", "TVN")
     headers = {
         "User-Agent": UA_BROWSER,
@@ -223,15 +180,8 @@ def fetch_tvn_live(meta: dict) -> list["Channel"]:
 
 UA_BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
 
-# TVN: el token mdstrm vence en <9h y las apps cachean la playlist una vez al
-# día (UHF). Las entradas apuntan a wrappers estables (output/tvn-live*.m3u8,
-# en Pages) que el cron horario mantiene con las URLs vigentes: auto + una
-# por calidad, todas agrupadas bajo tvg-id 0104.
 TVN_PAGES_BASE = "https://fparrav.github.io/mi-iptv/output"
 
-# Wrappers estables para CHV / Canal 13 / Mega (mismo patrón que TVN):
-# la playlist y los layouts de UHF guardan la URL fija; el cron horario
-# reescribe el wrapper con la URL vigente.
 CHANNEL_WRAPPERS = {
     "CHV (1080p)": "chv-live-1080.m3u8",
     "CHV (720p)": "chv-live-720.m3u8",
@@ -244,7 +194,6 @@ CHANNEL_WRAPPERS = {
 
 
 def wrapper_attrs(name: str, url: str) -> str:
-    """Atributos STREAM-INF del wrapper: banda/resolución reales si es calidad fija."""
     res = {"1080": "1920x1080", "720": "1280x720", "480": "854x480", "360": "640x360"}
     h = re.search(r"\((\d+)p\)", name)
     if h and h.group(1) in res:
@@ -259,7 +208,6 @@ TVN_WRAPPERS = {
 
 
 def write_tvn_wrapper(path: "Path", stream_url: str, attrs: str = "BANDWIDTH=2500000") -> None:
-    """Escribe un wrapper estable tvn-live*.m3u8 con la URL vigente."""
     content = f"#EXTM3U\n#EXT-X-STREAM-INF:{attrs}\n{stream_url}\n"
     if not path.exists() or path.read_text() != content:
         path.write_text(content)
@@ -267,7 +215,6 @@ def write_tvn_wrapper(path: "Path", stream_url: str, attrs: str = "BANDWIDTH=250
 
 
 def tvn_wrapper_attrs(name: str, url: str) -> str:
-    """Atributos STREAM-INF del wrapper: banda/resolución reales si es calidad fija."""
     tvn_res = {"1080": "1920x1080", "720": "1280x720", "480": "854x480"}
     h = re.search(r"\((\d+)p\)", name)
     if h and h.group(1) in tvn_res:
@@ -276,20 +223,15 @@ def tvn_wrapper_attrs(name: str, url: str) -> str:
     return "BANDWIDTH=2500000"
 
 
-# La CDN de mdstrm gatea los segmentos por User-Agent (solo Chrome pasa; UHF/VLC
-# reciben 403). Un nginx en rpi1 (:8090, router iptv/cdn en traefik) inyecta el
-# UA y reescribe el host de los playlists, así que el player solo ve LAN.
 TVN_PROXY_PREFIX = "http://iptv.lan/cdn"
 
 
 def tvn_proxy_url(url: str) -> str:
-    """Enruta un URL de cdn.mdstrm.com por el proxy de rpi1."""
     m = re.match(r"https://[a-z0-9.-]+\.cdn\.mdstrm\.com(/.*)", url)
     return f"{TVN_PROXY_PREFIX}{m.group(1)}" if m else url
 
 
 def resolve_dai_variants(event_id: str) -> list:
-    """Fetch a dpsgo DAI event master and return [(width, height, url)] variants."""
     master = requests.get(
         f"https://origin.dpsgo.com/ssai/event/{event_id}/master.m3u8",
         timeout=15,
@@ -310,18 +252,6 @@ def resolve_dai_variants(event_id: str) -> list:
 
 
 def fetch_rudo_live(meta: dict) -> list["Channel"]:
-    """Extract a DPS/rudo live feed and pin per-resolution variants.
-
-    Major Chilean broadcasters embed https://rudo.video/live/<slug> (403 without
-    the broadcaster's Referer). Two feed shapes:
-      - origin.dpsgo.com/ssai/event/<EVENT>/master.m3u8 (Google DAI): expanded
-        into one channel per requested resolution using dai.google.com variants.
-        The event id is stable; variant UUIDs rotate per fetch but old UUIDs
-        keep serving, so pinning between cron runs is safe.
-      - direct dps.live smil playlist (Mega): emitted as-is, single channel.
-    Config keys: embed (required), referer, event_id (fallback), resolutions
-    (list of [w, h]), plus Channel metadata (tvg_name, tvg_id, tvg_logo, …).
-    """
     embed = meta["embed"]
     referer = meta.get("referer", "https://www.chilevision.cl/")
     name = meta.get("tvg_name", embed)
@@ -378,12 +308,6 @@ def fetch_rudo_live(meta: dict) -> list["Channel"]:
 
 
 def fetch_yt_live(meta: dict) -> list["Channel"]:
-    """Extrae el m3u8 del live actual de un canal de YouTube (p. ej. CNN Chile).
-
-    CNN Chile no tiene lineal vigente: su única fuente viva es el live de
-    YouTube, que solo existe cuando el canal está en vivo. Lista vacía si no
-    lo está en la corrida (la entrada entra/sale del playlist según eso).
-    """
     import shutil
     import subprocess
 
@@ -475,7 +399,6 @@ DYNAMIC_STREAM_FETCHERS = {
 
 
 def fetch_dynamic_streams(dynamic_sources: list) -> list:
-    """Run scraper functions defined in config dynamic_streams."""
     channels = []
     for source in dynamic_sources:
         if not source.get("enabled", True):
@@ -500,7 +423,6 @@ def fetch_dynamic_streams(dynamic_sources: list) -> list:
 
 
 def parse_m3u(content: str) -> list[Channel]:
-    """Parse M3U content into a list of Channel objects."""
     channels = []
     lines = content.strip().split("\n")
     current_channel = None
@@ -510,10 +432,8 @@ def parse_m3u(content: str) -> list[Channel]:
         line = lines[i].strip()
 
         if line.startswith("#EXTINF:"):
-            # Parse EXTINF metadata
             current_channel = Channel()
 
-            # Extract attributes using regex
             tvg_id_match = re.search(r'tvg-id="([^"]*)"', line)
             tvg_name_match = re.search(r'tvg-name="([^"]*)"', line)
             tvg_logo_match = re.search(r'tvg-logo="([^"]*)"', line)
@@ -529,16 +449,13 @@ def parse_m3u(content: str) -> list[Channel]:
             if group_title_match:
                 current_channel.group_title = group_title_match.group(1)
 
-            # Extract channel name (after the last comma)
             comma_idx = line.rfind(",")
             if comma_idx != -1:
                 current_channel.name = line[comma_idx + 1:].strip()
-                # Remove color tags and other formatting
                 current_channel.name = re.sub(
                     r'\[/?COLOR\s+\w+\]', '', current_channel.name
                 ).strip()
 
-            # Extract country from name if it has a country indicator
             country_match = re.search(
                 r'\|\s*(CL|AR|UY|PE|CO|MX|EC|VE|PY|BO|PY|PA|CR|SV|HN|GT|NI|DO|CU|PR|US|WW|Mundo)',
                 current_channel.name
@@ -547,9 +464,8 @@ def parse_m3u(content: str) -> list[Channel]:
                 current_channel.country = country_match.group(1)
 
         elif line and not line.startswith("#") and current_channel:
-            # This is the URL line
             current_channel.url = line
-            current_channel.original_source = ""   # Set by caller
+            current_channel.original_source = ""
             channels.append(current_channel)
             current_channel = None
 
@@ -559,7 +475,6 @@ def parse_m3u(content: str) -> list[Channel]:
 
 
 def extract_country_from_group(group: str) -> str:
-    """Try to extract country code from group title."""
     if not group:
         return ""
 
@@ -584,9 +499,7 @@ def extract_country_from_group(group: str) -> str:
 
 
 def is_placeholder(channel: Channel) -> bool:
-    """Detect placeholder/separator entries (not real channels)."""
     name = channel.name.lower().strip()
-    # Separator entries like "-Chile-", "-Brasil-", "-Actualizado..."
     if re.match(r'^-.*-$', name):
         return True
     if "actualizado" in name or "ultima" in name:
@@ -601,15 +514,6 @@ def filter_dead_hosts(
     dead_hosts: list[str],
     dead_urls: list[str] = None,
 ) -> list[Channel]:
-    """Drop channels whose stream URL points at a known-dead host or URL.
-
-    Some sources keep listing mirrors that return 403/timeouts (e.g. the
-    iptv-org mirror at 15.204.246.24). Hosts listed in the config's
-    ``dead_hosts`` are removed here so they never reach the playlist.
-    ``dead_urls`` removes individual dead stream URLs (compared after
-    normalize_url, so query strings are ignored), for cases where the
-    host also serves working channels.
-    """
     dead = {h.strip().lower() for h in dead_hosts if h.strip()}
     dead_normalized = {normalize_url(u) for u in (dead_urls or []) if u.strip()}
     if not dead and not dead_normalized:
@@ -632,13 +536,6 @@ def filter_dead_hosts(
 
 
 def filter_dead_streams(channels: list[Channel]) -> list[Channel]:
-    """Drop Chilean channels whose stream no longer serves an M3U.
-
-    Only static channels are probed: dynamic ones (TVN/CHV/13/Mega) are
-    re-extracted fresh on every run and refreshed hourly by
-    update_online_token.py, so a transient probe failure must not drop them.
-    Each target is probed twice (2s apart) to avoid false positives.
-    """
     targets = [
         ch for ch in channels
         if (ch.group_title == "Chile" or ch.country == "CL") and not ch.is_dynamic
@@ -665,7 +562,6 @@ def filter_dead_streams(channels: list[Channel]) -> list[Channel]:
 
 
 def probe_stream(url: str, timeout: int = 12) -> bool:
-    """True if the URL serves a valid M3U playlist (redirects followed)."""
     try:
         r = requests.get(
             url, timeout=timeout,
@@ -684,16 +580,13 @@ def probe_stream(url: str, timeout: int = 12) -> bool:
 
 
 def normalize_url(url: str) -> str:
-    """Normalize a stream URL for deduplication (scheme+host+path, no query)."""
     if not url:
         return ""
     parsed = urlparse(url)
-    # Strip query string and fragment; normalize scheme and host to lowercase
     return f"{parsed.scheme}://{parsed.netloc.lower()}{parsed.path.rstrip('/')}"
 
 
 def deduplicate(channels: list[Channel]) -> list[Channel]:
-    """Remove duplicate channels by URL, keeping the best quality entry."""
     seen = {}
     duplicates_removed = 0
 
@@ -718,13 +611,10 @@ def deduplicate(channels: list[Channel]) -> list[Channel]:
 
 
 def normalize_key(name: str) -> str:
-    """Create a normalized key for deduplication."""
     if not name:
         return ""
     key = name.lower().strip()
-    # Strip resolution suffixes: (1080p), (720p), (576i), (2160p), (480p)...
     key = re.sub(r'\s*\(\d+[ip]\)', '', key)
-    # Strip availability/geo tags: [Not 24/7], [Geo-blocked]
     key = re.sub(r'\s*\[.*?\]', '', key)
     key = re.sub(r'[^\w\s-]', '', key)
     key = re.sub(r'\s+', ' ', key)
@@ -736,22 +626,14 @@ def compute_channel_id(
     epg_mapping: dict,
     channel_family_ids: Optional[dict] = None,
 ) -> str:
-    """Compute a persistent channel ID from metadata.
-
-    Priority order:
-      1. EPG mapping (e.g. "0104" for TVN)
-      2. Channel alias mapping (exact match against verified aliases)
-      3. SHA-256 hash of normalized name + group_title (fallback)
-    """
     candidate = epg_mapping.get(ch.tvg_name) or epg_mapping.get(ch.name)
     if candidate:
         return candidate
 
-    # Channel alias mapping: exact-match against verified aliases
     if channel_family_ids is not None:
         canonical_id = match_family(
             ch, {"families": {}, "exclusions": {}}
-        )   # stub; real matching in main post-dedup
+        )
         if canonical_id and canonical_id in channel_family_ids.values():
             return canonical_id
 
@@ -768,14 +650,6 @@ def filter_channels(
     country: Optional[str] = None,
     groups: Optional[list[str]] = None,
 ) -> list[Channel]:
-    """Filter channels by country and/or group.
-
-    Channels without a country are assigned to 'Other' group.
-    If a default country is specified, only channels matching that country
-    or 'Other' are included.
-    """
-    # Do not prefix groups with "Other" for channels without a country
-    # Channels without country pass through unchanged
 
     result = channels
 
@@ -789,7 +663,6 @@ def filter_channels(
 
 
 def sort_channels(channels: list[Channel]) -> list[Channel]:
-    """Sort channels by group, then by name."""
     return sorted(channels, key=lambda ch: (
         ch.group_title or "ZZZ",
         ch.name.lower()
@@ -797,7 +670,6 @@ def sort_channels(channels: list[Channel]) -> list[Channel]:
 
 
 def write_m3u(channels: list[Channel], output_path: str, epg_urls: list[str] = None):
-    """Write channels to an M3U file."""
     with open(output_path, "w", encoding="utf-8") as f:
         header = "#EXTM3U"
         if epg_urls:
@@ -808,18 +680,15 @@ def write_m3u(channels: list[Channel], output_path: str, epg_urls: list[str] = N
 
 
 def load_sources(config_path: str) -> dict:
-    """Load sources configuration."""
     with open(config_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def main():
-    """Main aggregation pipeline."""
     base_dir = Path(__file__).parent.parent
     config_path = base_dir / "configs" / "sources.json"
     output_path = base_dir / "output" / "playlist.m3u"
 
-    # Load config
     config = load_sources(str(config_path))
     sources = [s for s in config["sources"] if s.get("enabled", True)]
     default_country = config.get("default_country", "CL")
@@ -827,7 +696,6 @@ def main():
     epg_urls = config.get("epg_urls", [])
     streams = config.get("streams", [])
 
-    # Load EPG mapping (tvg-name -> tvg-id)
     epg_mapping_path = base_dir / "configs" / "epg-mapping.json"
     epg_mapping = {}
     if epg_mapping_path.exists():
@@ -835,7 +703,6 @@ def main():
             raw = json.load(f)
             epg_mapping = {k: v for k, v in raw.items() if not k.startswith("_")}
 
-    # Load channel alias mapping (chilean-channels.json)
     channel_mapping = _load_channel_mapping()
 
     print(f"{'='*50}")
@@ -854,7 +721,6 @@ def main():
     print(f"{'='*50}")
     print()
 
-    # Fetch and parse all sources
     all_channels = []
     for source in sorted(sources, key=lambda s: s.get("priority", 99)):
         print(f"Fetching: {source['name']}")
@@ -864,12 +730,10 @@ def main():
             continue
 
         channels = parse_m3u(content)
-        # Set source name and persistent channel ID
         for ch in channels:
             ch.original_source = source["name"]
             ch.channel_id = compute_channel_id(ch, epg_mapping)
 
-        # Extract country from group titles
         for ch in channels:
             if not ch.country and ch.group_title:
                 ch.country = extract_country_from_group(ch.group_title)
@@ -879,7 +743,6 @@ def main():
 
     print(f"\nTotal channels fetched: {len(all_channels)}")
 
-    # Fetch dynamic streams (scrapers)
     dynamic_sources = config.get("dynamic_streams", [])
     if dynamic_sources:
         print(f"\nDynamic streams: {len(dynamic_sources)}")
@@ -888,7 +751,6 @@ def main():
             ch.channel_id = compute_channel_id(ch, epg_mapping)
         all_channels.extend(dynamic_channels)
 
-    # TVN: las entradas apuntan a wrappers estables (token mdstrm/DAI de <9h)
     out_dir = output_path.parent
     auto_lines = []
     auto_ch = None
@@ -901,8 +763,6 @@ def main():
             auto_lines.append((attrs, purl))
             ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
-    # Entrada auto: master aplanado (3 variantes → media directo). El master
-    # DAI original anida master→master→media y rompe players HLS genéricos.
     if auto_lines:
         (out_dir / "tvn-live.m3u8").write_text(
             "#EXTM3U\n" + "".join(f"#EXT-X-STREAM-INF:{a}\n{u}\n" for a, u in auto_lines)
@@ -912,14 +772,10 @@ def main():
             name="TVN", tvg_id="0104", tvg_name="TVN", tvg_logo=logo,
             group_title="Chile", country="CL",
             url=f"{TVN_PAGES_BASE}/tvn-live.m3u8",
-            is_dynamic=True,   # wrapper propio en Pages: exento del sondeo
+            is_dynamic=True,
         )
         all_channels.append(auto_ch)
 
-    # CHV / Canal 13 / Mega: wrappers estables por señal.
-    # Inner = variante media actual (master→media, un solo nivel: UHF truena
-    # con master anidado). La variante DAI rota en <1h; el cron cada 10 min
-    # mantiene el wrapper fresco.
     for ch in all_channels:
         fname = CHANNEL_WRAPPERS.get(ch.name)
         if not fname:
@@ -931,7 +787,6 @@ def main():
             wp.write_text(content)
         ch.url = f"{TVN_PAGES_BASE}/{fname}"
 
-    # Add individual streams
     if streams:
         print(f"\nAdding {len(streams)} streams")
         for s in streams:
@@ -946,28 +801,21 @@ def main():
             ch.channel_id = compute_channel_id(ch, epg_mapping)
             all_channels.append(ch)
 
-    # Drop channels on known-dead hosts/urls (config: dead_hosts, dead_urls)
     all_channels = filter_dead_hosts(
         all_channels,
         config.get("dead_hosts", []),
         config.get("dead_urls", []),
     )
 
-    # Deduplicate
     all_channels = deduplicate(all_channels)
     print(f"After dedup: {len(all_channels)}")
 
-    # Filter placeholders
     all_channels = [ch for ch in all_channels if not is_placeholder(ch)]
     print(f"After placeholder filter: {len(all_channels)}")
 
-    # Filter by country
     filtered = filter_channels(all_channels, default_country, enabled_groups)
     print(f"After filtering: {len(filtered)}")
 
-    # Assign stable tvg-id to all channels without one.
-    # channel_id = EPG mapping priority + SHA-256 hash fallback.
-    # Without a tvg-id, UHF falls back to substring name matching for favorites.
     assigned = 0
     for ch in all_channels:
         if not ch.tvg_id:
@@ -976,37 +824,27 @@ def main():
     if assigned:
         print(f"tvg-id assigned to {assigned} channels (EPG mapping + hash fallback)")
 
-    # Apply canonical IDs from channel alias mapping.
-    # Overrides source-native tvg-ids (iptv-org "Name.xx@SD", m3u.cl numerics)
-    # with the family's canonical_id, enabling players to group variants.
-    # Family matches are also moved to the "Chile" group: national channels
-    # should not be scattered across News/Culture/Classic categories.
     remapped = 0
     regrouped = 0
     if channel_mapping:
         families = channel_mapping.get("families", {})
         exclusions = channel_mapping.get("exclusions", {})
         for ch in all_channels:
-            # Skip channels that are international lookalikes (exclusion list)
             if is_excluded(ch, {"exclusions": exclusions}):
-                continue   # Don't force a Chilean ID on an international channel
+                continue
 
-            # Match against family aliases (exact-match only)
             canonical_id = match_family(
                 ch, {"families": families, "exclusions": {}}
             )
             if canonical_id:
                 if ch.tvg_id != canonical_id:
-                    # Source-native or legacy id -> override with the family canonical
                     ch.tvg_id = canonical_id
                     remapped += 1
-                # else: already has the family canonical id
                 if ch.group_title != "Chile":
                     ch.group_title = "Chile"
                     regrouped += 1
         print(f"Remapped {remapped} channels to canonical IDs (alias mapping)")
 
-    # Chile-specific sources and | CL name tags also land in "Chile".
     chile_sources = {"m3u.cl", "iptv-org-cl"}
     for ch in all_channels:
         if ch.group_title != "Chile" and (
@@ -1017,9 +855,6 @@ def main():
     if regrouped:
         print(f"Regrouped {regrouped} channels under 'Chile'")
 
-    # alpox lista "Meganoticias [CL]" con el feed principal de Mega
-    # (mega.smil en pantera1); el feed real de Meganoticias (host MEGAMEDIA)
-    # está muerto. Relabelamos a Mega el contenido que realmente sirve.
     mega_logo = ""
     for ds in config.get("dynamic_streams", []):
         if ds.get("tvg_id") == "cl-mega":
@@ -1042,13 +877,10 @@ def main():
 
     group_foreign_by_country(filtered, "mega")
 
-    # Drop static Chilean streams that no longer serve an M3U
     filtered = filter_dead_streams(filtered)
 
-    # Sort
     filtered = sort_channels(filtered)
 
-    # Write output
     output_path.parent.mkdir(parents=True, exist_ok=True)
     write_m3u(filtered, str(output_path), epg_urls)
     print(f"\n{'='*50}")
