@@ -1,0 +1,1 @@
+{ "mode": "junit", "test": "timeout 120 python3 -m pytest -q -p no:cacheprovider -c tests/verify/pytest.ini --rootdir=. tests/verify --junitxml={junit}" }

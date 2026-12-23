@@ -1,0 +1,66 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import update
+
+MASTER = """#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",URI="h/aud.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=512x288,AUDIO="a"
+h/288.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=2,RESOLUTION=1920x1080,AUDIO="a"
+h/1080.m3u8
+"""
+
+
+@pytest.fixture
+def playlist(tmp_path, monkeypatch):
+    class Response:
+        text = MASTER
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(update.requests, "get", lambda *a, **k: Response())
+    monkeypatch.setattr(update, "probe_stream", lambda *a, **k: True)
+    monkeypatch.setattr(update, "fetch_source", lambda url: (
+        "#EXTINF:-1, Mega (1) [CL]\nhttps://mirror.test/mega.m3u8\n"
+        '#EXTINF:-1 tvg-id="MegaTV.pe@SD", Mega TV\nhttps://pe.test/mega.m3u8\n'
+    ))
+    config = {
+        "sources": [{"name": "s", "url": "u"}],
+        "dynamic_streams": [{
+            "name": "q", "type": "hls_variants", "url": "http://vtr.test/x/master.m3u8",
+            "wrapper": "mega-live", "tvg_name": "Mega", "tvg_id": "cl-mega",
+        }],
+    }
+    mapping = update._load_channel_mapping()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "output").mkdir()
+    (tmp_path / "configs" / "sources.json").write_text(json.dumps(config))
+    monkeypatch.setattr(update, "__file__", str(tmp_path / "scripts" / "update.py"))
+    monkeypatch.setattr(update, "_load_channel_mapping", lambda: mapping)
+    update.main()
+    return tmp_path / "output"
+
+
+@pytest.mark.scenario("Master disponible")
+def test_master_disponible(playlist):
+    text = (playlist / "playlist.m3u").read_text()
+
+    assert "Mega (288p)" in text and "Mega (1080p)" in text
+    assert "mirror.test" not in text
+    wrapper = (playlist / "mega-live-288.m3u8").read_text()
+    assert 'URI="http://vtr.test/x/h/aud.m3u8"' in wrapper
+    assert "http://vtr.test/x/h/288.m3u8" in wrapper
+
+
+@pytest.mark.scenario("Canal peruano")
+def test_canal_peruano(playlist):
+    text = (playlist / "playlist.m3u").read_text()
+
+    assert 'group-title="Perú", Mega TV [PE]' in text

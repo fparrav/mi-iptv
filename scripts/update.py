@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -414,7 +414,60 @@ def fetch_yt_live(meta: dict) -> list["Channel"]:
     )]
 
 
+def fetch_hls_variants(meta: dict, out_dir: Optional[Path] = None) -> list["Channel"]:
+    out_dir = out_dir or Path(__file__).parent.parent / "output"
+    name = meta.get("tvg_name", "")
+    try:
+        r = requests.get(meta["url"], timeout=15, headers={"User-Agent": UA_BROWSER})
+        r.raise_for_status()
+    except requests.RequestException as e:
+        print(f"   [WARN] {name} master failed: {e}")
+        return []
+    lines = [l.strip() for l in r.text.splitlines()]
+    audio = [
+        re.sub(r'URI="([^"]+)"', lambda m: f'URI="{urljoin(meta["url"], m.group(1))}"', l)
+        for l in lines if l.startswith("#EXT-X-MEDIA:")
+    ]
+    channels = []
+    for info, uri in zip(lines, lines[1:]):
+        res = re.search(r"RESOLUTION=\d+x(\d+)", info)
+        if not info.startswith("#EXT-X-STREAM-INF:") or not res:
+            continue
+        h = res.group(1)
+        fname = f"{meta['wrapper']}-{h}.m3u8"
+        content = "\n".join(["#EXTM3U", *audio, info, urljoin(meta["url"], uri)]) + "\n"
+        (out_dir / fname).write_text(content)
+        channels.append(Channel(
+            name=f"{name} ({h}p)",
+            tvg_id=meta.get("tvg_id", ""),
+            tvg_name=name,
+            tvg_logo=meta.get("tvg_logo", ""),
+            group_title=meta.get("group_title", "Chile"),
+            country=meta.get("country", "CL"),
+            url=f"{TVN_PAGES_BASE}/{fname}",
+        ))
+    return channels
+
+
+FOREIGN_COUNTRIES = {
+    "bo": "Bolivia", "do": "República Dominicana", "hn": "Honduras",
+    "pe": "Perú", "py": "Paraguay", "sv": "El Salvador", "us": "Estados Unidos",
+}
+
+
+def group_foreign_by_country(channels: list["Channel"], word: str) -> None:
+    for ch in channels:
+        cc = re.search(r"\.([a-z]{2})(?:@|$)", ch.tvg_id)
+        if ch.group_title == "Chile" or not cc or not re.search(rf"\b{word}", ch.name, re.I):
+            continue
+        country = FOREIGN_COUNTRIES.get(cc.group(1))
+        if country:
+            ch.group_title = country
+            ch.name = f"{ch.name} [{cc.group(1).upper()}]"
+
+
 DYNAMIC_STREAM_FETCHERS = {
+    "hls_variants": fetch_hls_variants,
     "tvn_live": fetch_tvn_live,
     "rudo_live": fetch_rudo_live,
     "yt_live": fetch_yt_live,
@@ -982,6 +1035,12 @@ def main():
             relabeled += 1
     if relabeled:
         print(f"Relabeled {relabeled} Meganoticias -> Mega (feed mega.smil)")
+
+    if any(ch.tvg_id == "cl-mega" and ch.is_dynamic and "/mega-live-" in ch.url
+           for ch in filtered):
+        filtered = [ch for ch in filtered if ch.tvg_id != "cl-mega" or ch.is_dynamic]
+
+    group_foreign_by_country(filtered, "mega")
 
     # Drop static Chilean streams that no longer serve an M3U
     filtered = filter_dead_streams(filtered)
