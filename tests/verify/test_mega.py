@@ -80,3 +80,24 @@ def test_meganoticias_con_programacion(playlist):
     text = (playlist / "playlist.m3u").read_text()
 
     assert 'tvg-id="0208" group-title="Chile", Meganoticias Ahora (1080p)' in text
+
+
+@pytest.mark.scenario("Señales de Megamedia por resolución")
+def test_senales_megamedia(tmp_path, monkeypatch):
+    class Response:
+        url = "https://cl-a5.cdn.mdstrm.com/x/master.m3u8"
+        text = "serverKey : '10abc12$k'\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=640x360\nv/360.m3u8\n"
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"access_token": "t"}
+
+    monkeypatch.setattr(update.requests, "get", lambda *a, **k: Response())
+    meta = {"slug": "s", "video_id": "abc", "wrapper": "s-live", "tvg_name": "Senal", "tvg_id": "0208"}
+
+    channels = update.fetch_megamedia_live(meta, tmp_path)
+
+    assert [c.name for c in channels] == ["Senal", "Senal (360p)"]
+    assert "http://iptv.lan/cdn/x/v/360.m3u8" in (tmp_path / "s-live-360.m3u8").read_text()

@@ -373,6 +373,61 @@ def fetch_hls_variants(meta: dict, out_dir: Optional[Path] = None) -> list["Chan
     return channels
 
 
+def fetch_megamedia_live(meta: dict, out_dir: Optional[Path] = None) -> list["Channel"]:
+    out_dir = out_dir or Path(__file__).parent.parent / "output"
+    name, video = meta["tvg_name"], meta["video_id"]
+    origin = "https://www.meganoticias.cl"
+    headers = {"User-Agent": UA_BROWSER, "Referer": f"{origin}/", "Origin": origin}
+    try:
+        page = requests.get(f"{origin}/senal-en-vivo/{meta['slug']}/", timeout=15, headers=headers)
+        page.raise_for_status()
+        key = re.search(rf"serverKey\s*:\s*'(10{video}[^']+)'", page.text)
+        if not key:
+            print(f"   [WARN] {name}: serverKey not found")
+            return []
+        token = requests.get(
+            "https://api-sitios.megamedia.cl/api/v1/mdstrm", timeout=15, headers=headers,
+            params={"id": video, "type": "live", "process": "access_token", "key": key[1], "ua": UA_BROWSER},
+        ).json()
+        if not token or not token.get("access_token"):
+            print(f"   [WARN] {name}: access_token refused")
+            return []
+        master = requests.get(
+            f"https://mdstrm.com/live-stream-playlist/{video}.m3u8", timeout=15, headers=headers,
+            params={"access_token": token["access_token"]},
+        )
+        master.raise_for_status()
+    except (requests.RequestException, ValueError) as e:
+        print(f"   [WARN] {name} live failed: {e}")
+        return []
+
+    lines = [l.strip() for l in master.text.splitlines()]
+    variants = []
+    for info, uri in zip(lines, lines[1:]):
+        res = re.search(r"RESOLUTION=\d+x(\d+)", info)
+        if info.startswith("#EXT-X-STREAM-INF:") and res:
+            variants.append((res[1], info, tvn_proxy_url(urljoin(master.url, uri))))
+    if not variants:
+        return []
+
+    entries = [(name, meta["wrapper"], variants)]
+    entries += [(f"{name} ({h}p)", f"{meta['wrapper']}-{h}", [(h, info, url)]) for h, info, url in variants]
+    channels = []
+    for title, stem, chosen in entries:
+        body = "".join(f"{info}\n{url}\n" for _, info, url in chosen)
+        (out_dir / f"{stem}.m3u8").write_text(f"#EXTM3U\n{body}")
+        channels.append(Channel(
+            name=title,
+            tvg_id=meta.get("tvg_id", ""),
+            tvg_name=name,
+            tvg_logo=meta.get("tvg_logo", ""),
+            group_title=meta.get("group_title", "Chile"),
+            country=meta.get("country", "CL"),
+            url=f"{TVN_PAGES_BASE}/{stem}.m3u8",
+        ))
+    return channels
+
+
 FOREIGN_COUNTRIES = {
     "bo": "Bolivia", "do": "República Dominicana", "hn": "Honduras",
     "pe": "Perú", "py": "Paraguay", "sv": "El Salvador", "us": "Estados Unidos",
@@ -392,6 +447,7 @@ def group_foreign_by_country(channels: list["Channel"], word: str) -> None:
 
 DYNAMIC_STREAM_FETCHERS = {
     "hls_variants": fetch_hls_variants,
+    "megamedia_live": fetch_megamedia_live,
     "tvn_live": fetch_tvn_live,
     "rudo_live": fetch_rudo_live,
     "yt_live": fetch_yt_live,

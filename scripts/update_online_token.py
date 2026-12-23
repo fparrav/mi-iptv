@@ -11,6 +11,8 @@ from update import (
     fetch_tvn_live,
     fetch_rudo_live,
     fetch_yt_live,
+    fetch_megamedia_live,
+    load_sources,
     UA_BROWSER,
     TVN_WRAPPERS,
     TVN_PAGES_BASE,
@@ -69,12 +71,12 @@ def main() -> int:
     grupo.add_argument(
         "--only-tvn",
         action="store_true",
-        help="refresca solo TVN (para rpi1, IP residencial)",
+        help="refresca solo TVN y Meganoticias/Megatiempo (para rpi1, IP residencial)",
     )
     grupo.add_argument(
         "--skip-tvn",
         action="store_true",
-        help="refresca todo salvo TVN (para fptraccar, Oracle)",
+        help="refresca todo salvo los de IP residencial (para fptraccar, Oracle)",
     )
     args = parser.parse_args()
 
@@ -126,6 +128,14 @@ def main() -> int:
                     if idx != -1:
                         text = text[:idx] + auto_entry + text[idx:]
                         changed = True
+
+    if not args.skip_tvn:
+        for source in load_sources(str(REPO_ROOT / "configs" / "sources.json"))["dynamic_streams"]:
+            if source["type"] != "megamedia_live" or not source.get("enabled", True):
+                continue
+            chans = fetch_megamedia_live(source)
+            changed = changed or bool(chans)
+            print(f"[ok]   {source['tvg_name']} ({len(chans)} entradas)")
 
     if not args.only_tvn:
 

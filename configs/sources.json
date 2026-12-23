@@ -52,6 +52,26 @@
   ],
   "dynamic_streams": [
     {
+      "name": "meganoticias-live",
+      "type": "megamedia_live",
+      "slug": "meganoticias",
+      "video_id": "561430ae330428c223687e1e",
+      "wrapper": "meganoticias-live",
+      "tvg_name": "Meganoticias",
+      "tvg_id": "0208",
+      "tvg_logo": "https://i.imgur.com/JCVEqTc.png"
+    },
+    {
+      "name": "megatiempo-live",
+      "type": "megamedia_live",
+      "slug": "megatiempo",
+      "video_id": "56f97fc0b9bb39786b04a3b0",
+      "wrapper": "megatiempo-live",
+      "tvg_name": "Megatiempo",
+      "tvg_id": "0226",
+      "tvg_logo": "https://i.imgur.com/JCVEqTc.png"
+    },
+    {
       "name": "Mega (calidades)",
       "type": "hls_variants",
       "url": "http://tr.live.clarovtrcdn.vtrplay.com/megahdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD",
