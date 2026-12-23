@@ -857,23 +857,23 @@ def main():
 
     mega_logo = ""
     for ds in config.get("dynamic_streams", []):
-        if ds.get("tvg_id") == "cl-mega":
+        if ds.get("tvg_id") == "0105":
             mega_logo = ds.get("tvg_logo", "")
             break
     relabeled = 0
     for ch in all_channels:
         if ch.tvg_id == "cl-mega-noticias" and "/mega/mega.smil" in ch.url:
             ch.name = "Mega"
-            ch.tvg_id = "cl-mega"
+            ch.tvg_id = "0105"
             if mega_logo:
                 ch.tvg_logo = mega_logo
             relabeled += 1
     if relabeled:
         print(f"Relabeled {relabeled} Meganoticias -> Mega (feed mega.smil)")
 
-    if any(ch.tvg_id == "cl-mega" and ch.is_dynamic and "/mega-live-" in ch.url
+    if any(ch.tvg_id == "0105" and ch.is_dynamic and "/mega-live-" in ch.url
            for ch in filtered):
-        filtered = [ch for ch in filtered if ch.tvg_id != "cl-mega" or ch.is_dynamic]
+        filtered = [ch for ch in filtered if ch.tvg_id != "0105" or ch.is_dynamic]
 
     group_foreign_by_country(filtered, "mega")
 

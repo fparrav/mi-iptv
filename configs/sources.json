@@ -57,7 +57,7 @@
       "url": "http://tr.live.clarovtrcdn.vtrplay.com/megahdchi/vxfmt=dp/playlist.m3u8?device_profile=STB_HLS_VCAS_LIVE_HD",
       "wrapper": "mega-live",
       "tvg_name": "Mega",
-      "tvg_id": "cl-mega",
+      "tvg_id": "0105",
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg"
     },
     {
@@ -144,7 +144,7 @@
       "enabled": true,
       "embed": "mega",
       "referer": "https://www.mega.cl/",
-      "tvg_id": "cl-mega",
+      "tvg_id": "0105",
       "tvg_name": "Mega",
       "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg",
       "group_title": "Chile",

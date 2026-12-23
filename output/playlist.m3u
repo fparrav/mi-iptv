@@ -726,19 +726,19 @@ https://iptv.intersurtv.cl/intersur_mauletv/index.fmp4.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1164" tvg-logo="https://cdn.m3u.cl/logo/1164_Maule_Vision.png" group-title="Chile", Maule Vision | CL
 https://v2.tustreaming.cl/maulevisiontv/index.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
+#EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega
 https://fparrav.github.io/mi-iptv/output/mega-live.m3u8
 
-#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (288p)
+#EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (288p)
 https://fparrav.github.io/mi-iptv/output/mega-live-288.m3u8
 
-#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (432p)
+#EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (432p)
 https://fparrav.github.io/mi-iptv/output/mega-live-432.m3u8
 
-#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (720p)
+#EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (720p)
 https://fparrav.github.io/mi-iptv/output/mega-live-720.m3u8
 
-#EXTINF:-1 tvg-id="cl-mega" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (1080p)
+#EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg" group-title="Chile", Mega (1080p)
 https://fparrav.github.io/mi-iptv/output/mega-live-1080.m3u8
 
 #EXTINF:-1 tvg-id="MiRadioTV.cl@SD" tvg-logo="https://i.imgur.com/XEpLWJw.png" group-title="Chile", Mi Radio TV (1080p)

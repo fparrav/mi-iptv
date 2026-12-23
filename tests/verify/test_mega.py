@@ -34,7 +34,7 @@ def playlist(tmp_path, monkeypatch):
         "sources": [{"name": "s", "url": "u"}],
         "dynamic_streams": [{
             "name": "q", "type": "hls_variants", "url": "http://vtr.test/x/master.m3u8",
-            "wrapper": "mega-live", "tvg_name": "Mega", "tvg_id": "cl-mega",
+            "wrapper": "mega-live", "tvg_name": "Mega", "tvg_id": "0105",
         }],
     }
     mapping = update._load_channel_mapping()
@@ -64,3 +64,11 @@ def test_canal_peruano(playlist):
     text = (playlist / "playlist.m3u").read_text()
 
     assert 'group-title="Perú", Mega TV [PE]' in text
+
+
+@pytest.mark.scenario("Mega con programación")
+def test_mega_con_programacion(playlist):
+    text = (playlist / "playlist.m3u").read_text()
+
+    assert 'tvg-id="0105" group-title="Chile", Mega (288p)' in text
+    assert "cl-mega\"" not in text
