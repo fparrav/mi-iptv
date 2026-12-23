@@ -71,7 +71,7 @@ def main() -> int:
     grupo.add_argument(
         "--only-tvn",
         action="store_true",
-        help="refresca solo TVN y Meganoticias/Megatiempo (para rpi1, IP residencial)",
+        help="refresca solo TVN, Meganoticias, Megatiempo y Mega 2 (para rpi1, IP residencial)",
     )
     grupo.add_argument(
         "--skip-tvn",

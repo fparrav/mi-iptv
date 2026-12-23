@@ -52,6 +52,17 @@
   ],
   "dynamic_streams": [
     {
+      "name": "mega2-live",
+      "type": "megamedia_live",
+      "origin": "https://www.mega.cl",
+      "slug": "senal-mega-2",
+      "video_id": "631a1d95d3d77c082535e614",
+      "wrapper": "mega2-live",
+      "tvg_name": "Mega 2",
+      "tvg_id": "0109",
+      "tvg_logo": "https://i.imgur.com/c1ME00r.png"
+    },
+    {
       "name": "meganoticias-live",
       "type": "megamedia_live",
       "slug": "meganoticias",

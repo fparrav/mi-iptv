@@ -373,10 +373,15 @@ def fetch_hls_variants(meta: dict, out_dir: Optional[Path] = None) -> list["Chan
     return channels
 
 
+def drop_mirrors_of_own_channels(channels: list["Channel"]) -> list["Channel"]:
+    own = {(ch.tvg_id, ch.name) for ch in channels if ch.is_dynamic}
+    return [ch for ch in channels if ch.is_dynamic or (ch.tvg_id, ch.name) not in own]
+
+
 def fetch_megamedia_live(meta: dict, out_dir: Optional[Path] = None) -> list["Channel"]:
     out_dir = out_dir or Path(__file__).parent.parent / "output"
     name, video = meta["tvg_name"], meta["video_id"]
-    origin = "https://www.meganoticias.cl"
+    origin = meta.get("origin", "https://www.meganoticias.cl")
     headers = {"User-Agent": UA_BROWSER, "Referer": f"{origin}/", "Origin": origin}
     try:
         page = requests.get(f"{origin}/senal-en-vivo/{meta['slug']}/", timeout=15, headers=headers)
@@ -930,6 +935,8 @@ def main():
     if any(ch.tvg_id == "0105" and ch.is_dynamic and "/mega-live-" in ch.url
            for ch in filtered):
         filtered = [ch for ch in filtered if ch.tvg_id != "0105" or ch.is_dynamic]
+
+    filtered = drop_mirrors_of_own_channels(filtered)
 
     group_foreign_by_country(filtered, "mega")
 

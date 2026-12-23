@@ -1,0 +1,3 @@
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=5134800,AVERAGE-BANDWIDTH=5134800,CODECS="avc1.4d4028,mp4a.40.2",RESOLUTION=1920x1080,FRAME-RATE=30.000
+http://iptv.lan/cdn/live-stream-gdai/631a1d95d3d77c082535e614/linear/hls/pa/event/JjLHWng5QNWc7M5qn_9ZqQ/stream/6bf78e0d-1717-4954-9f61-d5bdbbcfcdc4:TUL/variant/ebfbbaf52319c33a4ba32b35a34b0a19/bandwidth/5134800.m3u8?aid=53bc2bcae41e2d9c662e1ba7&access_token=jdzx5kyEtm8MJZnCbNocoAIQo2AGrakTlMvNgNo2CdsSa9NbqhKIoX7TGa9vYtRP67SBF9WWrHv&adInsertionGoogleStreamId=6bf78e0d-1717-4954-9f61-d5bdbbcfcdc4%3ATUL&pid=wB9hqF7o0Xr0dguuvIpXyRn7Aigvr0QJ&sid=ul3akV7OR8Yzu0N4wnK3Do2vuteYh3Zf&uid=nbzHky6b3iwLVHNZM1YG23aVLAXJqa2K&es=cl-a5-i-e-qb1.cdn.mdstrm.com&ote=1798085946038&ot=raBjRpSn_sLKwlUxAUAQVw&proto=https&pz=cl

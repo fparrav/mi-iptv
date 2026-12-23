@@ -111,3 +111,38 @@ def test_canales_hermanos_con_programacion(name, guide_id):
     found = update.match_family(update.Channel(name=name), mapping)
 
     assert found == guide_id
+
+
+@pytest.mark.scenario("Mega 2 desde la web oficial")
+def test_mega2_desde_la_web_oficial(tmp_path, monkeypatch):
+    requested = []
+
+    class Response:
+        url = "https://cl-a5.cdn.mdstrm.com/x/master.m3u8"
+        text = "serverKey : '10abc12$k'\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=640x360\nv/360.m3u8\n"
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"access_token": "t"}
+
+    monkeypatch.setattr(update.requests, "get", lambda url, **k: requested.append(url) or Response())
+    meta = {"origin": "https://www.mega.cl", "slug": "senal-mega-2", "video_id": "abc",
+            "wrapper": "mega2-live", "tvg_name": "Mega 2", "tvg_id": "0109"}
+
+    channels = update.fetch_megamedia_live(meta, tmp_path)
+
+    assert requested[0] == "https://www.mega.cl/senal-en-vivo/senal-mega-2/"
+    assert [c.name for c in channels] == ["Mega 2", "Mega 2 (360p)"]
+
+
+@pytest.mark.scenario("La señal propia reemplaza al espejo repetido")
+def test_espejo_repetido_se_descarta():
+    own = update.Channel(name="Mega 2 (1080p)", tvg_id="0109", url="own", is_dynamic=True)
+    mirror = update.Channel(name="Mega 2 (1080p)", tvg_id="0109", url="mirror")
+    other = update.Channel(name="Mega 2", tvg_id="0109", url="other")
+
+    kept = update.drop_mirrors_of_own_channels([own, mirror, other])
+
+    assert [c.url for c in kept] == ["own", "other"]
