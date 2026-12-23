@@ -225,9 +225,6 @@ https://vdochile.com:3182/hybrid/play.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="462" tvg-logo="https://cdn.m3u.cl/logo/462_Alternativa_TV.png" group-title="Chile", Alternativa TV | CL
 https://183.giatvcdn.com/giatv/giatv-alternativatv/alternativatv/chunks.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="AMCanal.cl@SD" tvg-logo="https://i.imgur.com/wfi9NXL.png" group-title="Chile", AM Canal
-https://streaming.bitsur.cl:3534/live/vdo1102live.m3u8
-
 #EXTINF:-1 tvg-id="327" tvg-logo="https://cdn.m3u.cl/logo/327_America_TV_Chile.png" group-title="Chile", América TV Chile | CL
 https://v2.tustreaming.cl:/radioamericatv/index.m3u8?PlaylistM3UCL
 
@@ -327,6 +324,12 @@ https://5ff3d9babae13.streamlock.net/aufymdjpjf/aufymdjpjf/playlist.m3u8
 #EXTINF:-1 tvg-id="364" tvg-logo="https://cdn.m3u.cl/logo/364_Canal_5_Puerto_Montt.png" group-title="Chile", Canal 5 Puerto Montt | CL
 https://5ff3d9babae13.streamlock.net:443/aufymdjpjf/aufymdjpjf/playlist.m3u8?PlaylistM3UCL
 
+#EXTINF:-1 tvg-id="Canal9BioBioTelevision.cl@SD" tvg-logo="https://i.imgur.com/J2G1WMs.png" group-title="Chile", Canal 9 Bio-Bio Television (1080p) [Not 24/7]
+https://unlimited6-cl.dps.live/c9/c9.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="353" tvg-logo="https://cdn.m3u.cl/logo/353_Canal_9_Bio_Bi­o_TV.png" group-title="Chile", Canal 9 Bío Bí­o TV | CL
+https://unlimited1-cl-isp.dps.live/c9/c9.smil/playlist.m3u8?PlaylistM3UCL
+
 #EXTINF:-1 tvg-id="CanalChilote.cl@SD" tvg-logo="https://i.imgur.com/mdYIKyt.png" group-title="Chile", Canal Chilote (720p)
 https://videostream.chileservidores.com:8081/chiloe2/index.m3u8
 
@@ -372,9 +375,6 @@ http://45.225.95.154:8081/mcg/chileinforma/playlist.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="1418" tvg-logo="https://cdn.m3u.cl/logo/1418_Chilevisual_Classic.png" group-title="Chile", Chilevisual Classic ✪ | CL
 https://streaming.bitsur.cl:3243/stream/play.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="ChiloeRed25.cl@SD" tvg-logo="https://i.imgur.com/3tqrImm.png" group-title="Chile", Chiloe Red 25 (720p)
-https://v2.tustreaming.cl/chiloered/index.m3u8
-
 #EXTINF:-1 tvg-id="ChinaChannel.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1769_China_Channel.png" group-title="Chile", China Channel (720p)
 https://v2.tustreaming.cl/chinachannel/index.m3u8
 
@@ -417,8 +417,8 @@ https://v2.tustreaming.cl/clicktv/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="ClubTV.cl@SD" tvg-logo="https://i.imgur.com/6fmQLF8.png" group-title="Chile", Club TV (720p)
 https://tv.arkeo.cl:1936/clubtv/clubtv/playlist.m3u8
 
-#EXTINF:-1 tvg-id="ComedyCentralLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Comedy_Central_2018.svg/960px-Comedy_Central_2018.svg.png" group-title="Chile", Comedy Central Latin America (1080p)
-http://190.93.224.42/COMEDY-CENTRAL/index.m3u8
+#EXTINF:-1 tvg-id="c169c19a85d439a6" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/04/Logo_cnnchile.png" group-title="Chile", CNN Chile
+https://manifest.googlevideo.com/api/manifest/hls_playlist/expire/1798041932/ei/7Jwra_rUNurvi9oPipjWKQ/ip/87.120.102.10/id/pBDzfXQEAqQ.1/itag/301/source/yt_live_broadcast/requiressl/yes/ratebypass/yes/live/1/sgoap/gir%3Dyes%3Bitag%3D140/sgovp/gir%3Dyes%3Bitag%3D299/rqh/1/hls_chunk_host/rr2---sn-2ohpa5-5a.googlevideo.com/xpc/EgVo2aDSNQ%3D%3D/playlist_duration/30/manifest_duration/30/ss/1/ssa/1/bui/AZIlyCixmX30mgNiAaqfeNn4ltbxHrI_IT4ngq2-NkNbnFXpvZojDH97bqlnUaPkI9XI0zKrpvtUmfyg/spc/nfZ8ZpF4jKyP7-ku8WarS1-8WLg3pTTjqMhuPmnn51f6PXbplA0V9FYSWY-b/vprv/1/reg/0/playlist_type/DVR/initcwndbps/3700250/met/1798020334,/mh/-s/mm/44/mn/sn-2ohpa5-5a/ms/lva/mv/m/mvi/2/pl/25/rms/lva,lva/dover/11/pacing/0/epbp/1/keepalive/yes/fexp/51565115/mt/1798019821/sparams/expire,ei,ip,id,itag,source,requiressl,ratebypass,live,sgoap,sgovp,rqh,xpc,playlist_duration,manifest_duration,ss,ssa,bui,spc,vprv,reg,playlist_type/sig/AE0s2JYwRgIhAIa_-bwuyOg-PBOFUmSfKrm9NESSAjyfna-zMouCKScIAiEAs6YXrICezATTLJ9Z14s1RX5R2EggPpND3MrwuU0sVUw%3D/lsparams/hls_chunk_host,initcwndbps,met,mh,mm,mn,ms,mv,mvi,pl,rms/lsig/APaTxxMwRQIgNk3AgwAe86NhgMbqznbvaoOXJuDGanziV5Eo5fQwlooCIQCnOOFkO72sh7y1rnAaeAfY9Fa3zXSJvLvCMZHfm-AwdA%3D%3D/playlist/index.m3u8
 
 #EXTINF:-1 tvg-id="ConcepcionTV.cl@SD" tvg-logo="https://i.imgur.com/9k0yAxj.jpeg" group-title="Chile", Concepcion TV (720p)
 https://stream.blserver.cl/hls/ctv/index.m3u8
@@ -738,9 +738,6 @@ https://iptv.intersurtv.cl/intersur_mauletv/index.m3u8
 #EXTINF:-1 tvg-id="1495" tvg-logo="https://cdn.m3u.cl/logo/1495_Mas_Radio_TV.png" group-title="Chile", Mas Radio TV ✪ | CL
 https://iptv.intersurtv.cl/intersur_mauletv/index.fmp4.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="1164" tvg-logo="https://cdn.m3u.cl/logo/1164_Maule_Vision.png" group-title="Chile", Maule Vision | CL
-https://v2.tustreaming.cl/maulevisiontv/index.m3u8?PlaylistM3UCL
-
 #EXTINF:-1 tvg-id="0105" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Logotipo_de_Mega_%282015-2020%29.svg/960px-Logotipo_de_Mega_%282015-2020%29.svg.png" group-title="Chile", Mega
 https://fparrav.github.io/mi-iptv/output/mega-live.m3u8
 
@@ -834,9 +831,6 @@ https://vdochile.com:3222/live/ngchalive.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="NickJrLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/KT4tdQs.png" group-title="Chile", Nick Jr. Latin America (1080p)
 https://streaming.onnethn.com/NICK_JR/playlist.m3u8
 
-#EXTINF:-1 tvg-id="NinaTV.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1552_Nina_TV.png" group-title="Chile", Nina TV (720p)
-https://tv1.ninatv.cl/hls/stream.m3u8
-
 #EXTINF:-1 tvg-id="45" tvg-logo="https://cdn.m3u.cl/logo/45_NTV.png" group-title="Chile", NTV ✪ | CL
 https://mdstrm.com/live-stream-playlist/5aaabe9e2c56420918184c6d.m3u8?PlaylistM3UCL
 
@@ -872,9 +866,6 @@ https://freya.mivideo.pro/parentesistv/index.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="1722" tvg-logo="https://cdn.m3u.cl/logo/1722_Pasion_Ranchera.png" group-title="Chile", Pasion Ranchera ✪ | CL
 https://tv.arkeo.cl:19360/8068/8068.m3u8?PlaylistM3UCL
-
-#EXTINF:-1 tvg-id="PatagoniaRadioTV.cl@SD" tvg-logo="https://i.imgur.com/oFuWBZO.png" group-title="Chile", Patagonia Radio TV (720p)
-https://video01.logicahost.com.br/grupomedia/grupomedia/playlist.m3u8
 
 #EXTINF:-1 tvg-id="Pauta.cl@SD" tvg-logo="https://i.imgur.com/UAKLJAt.png" group-title="Chile", Pauta (1080p)
 https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/pautatv/pautatv.smil/playlist.m3u8
@@ -984,9 +975,6 @@ https://live.teve.pro/live/fantasia-comunicaciones-spa/index.m3u8?PlaylistM3UCL
 #EXTINF:-1 tvg-id="417" tvg-logo="https://cdn.m3u.cl/logo/417_Radio_Favorita.png" group-title="Chile", Radio Favorita ✪ | CL
 https://freya.mivideo.pro/favoritatv2/index.m3u8?PlaylistM3UCL
 
-#EXTINF:-1 tvg-id="1605" tvg-logo="https://cdn.m3u.cl/logo/1605_Radio_Fin_Del_Mundo_TV.png" group-title="Chile", Radio Fin Del Mundo TV ✪ | CL
-https://183.giatvcdn.com/ssh101/ssh101/rfdmtv/playlist.m3u8?PlaylistM3UCL
-
 #EXTINF:-1 tvg-id="1801" tvg-logo="https://cdn.m3u.cl/logo/1801_Radio_FM_Dance.png" group-title="Chile", Radio FM Dance ✪ | CL
 https://stream.radiofmdance.cl/app/stream/llhls.m3u8?PlaylistM3UCL
 
@@ -1028,6 +1016,9 @@ https://183.giatvcdn.com/ssh101/ssh101/maquitvrespaldo/playlist.m3u8?PlaylistM3U
 
 #EXTINF:-1 tvg-id="1802" tvg-logo="https://cdn.m3u.cl/logo/1802_Radio_Magica_TV_Senal_2.png" group-title="Chile", Radio Mágica TV Señal 2 ✪ | CL
 https://stmv5.voxtvhd.com.br/radiomagicatv2/radiomagicatv2/playlist.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="RadioNuble.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/870_Radio_Nuble.png" group-title="Chile", Radio Nuble (720p)
+https://tv.telselec.cl:3376/live/nublefmlive.m3u8
 
 #EXTINF:-1 tvg-id="RadioPanoramica.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1502_Radio_Panoramica.png" group-title="Chile", Radio Panoramica (720p)
 https://v2.tustreaming.cl/alingeproducciones/index.m3u8
