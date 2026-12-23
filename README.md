@@ -37,7 +37,6 @@ Configurar el player IPTV con la URL del playlist.
 
 ## EPG
 
-La playlist generada incluye las URLs de EPG en el header `url-tvg`, consumidas automáticamente por el player IPTV:
+La playlist generada incluye la URL de EPG en el header `url-tvg`, consumida automáticamente por el player IPTV:
 
-- `http://epg/puticastillo.xml`
-- `http://epg/programadorx.xml`
+- `http://epg.lan/puticastillo.xml`
