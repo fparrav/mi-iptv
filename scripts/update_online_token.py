@@ -119,8 +119,8 @@ def main() -> int:
                     apath.write_text(content)
                     changed = True
                 auto_entry = (
-                    '#EXTINF:-1 tvg-id="0104" tvg-logo="https://upload.wikimedia.org/'
-                    'wikipedia/commons/5/55/Canal_tvn.png" group-title="Chile", TVN\n'
+                    '#EXTINF:-1 tvg-id="0104" tvg-logo="https://raw.githubusercontent.com/'
+                    'Puticastillo/EPGCL/main/pedro/0104.png" group-title="Chile", TVN\n'
                     f"{TVN_PAGES_BASE}/tvn-live.m3u8\n"
                 )
                 if "tvn-live.m3u8" not in text:

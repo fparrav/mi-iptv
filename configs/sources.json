@@ -78,7 +78,7 @@
       "wrapper": "mega-live",
       "tvg_name": "Mega",
       "tvg_id": "0105",
-      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg"
+      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Logotipo_de_Mega_%282015-2020%29.svg/960px-Logotipo_de_Mega_%282015-2020%29.svg.png"
     },
     {
       "name": "tvn-live",
@@ -86,7 +86,7 @@
       "enabled": true,
       "tvg_name": "TVN",
       "tvg_id": "0104",
-      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/5/55/Canal_tvn.png",
+      "tvg_logo": "https://raw.githubusercontent.com/Puticastillo/EPGCL/main/pedro/0104.png",
       "group_title": "Chile",
       "country": "CL",
       "resolutions": [
@@ -127,7 +127,7 @@
       ],
       "tvg_id": "0106",
       "tvg_name": "CHV",
-      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/8/87/Emblema_de_Chilevisi%C3%B3n.svg",
+      "tvg_logo": "https://cdn.m3u.cl/logo/1569_CHV.png",
       "group_title": "Chile",
       "country": "CL"
     },
@@ -166,7 +166,7 @@
       "referer": "https://www.mega.cl/",
       "tvg_id": "0105",
       "tvg_name": "Mega",
-      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Logotipo_de_Mega_%282015-2020%29.svg",
+      "tvg_logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Logotipo_de_Mega_%282015-2020%29.svg/960px-Logotipo_de_Mega_%282015-2020%29.svg.png",
       "group_title": "Chile",
       "country": "CL"
     },
