@@ -862,7 +862,7 @@ def main():
             break
     relabeled = 0
     for ch in all_channels:
-        if ch.tvg_id == "cl-mega-noticias" and "/mega/mega.smil" in ch.url:
+        if ch.tvg_id == "0208" and "/mega/mega.smil" in ch.url:
             ch.name = "Mega"
             ch.tvg_id = "0105"
             if mega_logo:

@@ -29,6 +29,7 @@ def playlist(tmp_path, monkeypatch):
     monkeypatch.setattr(update, "fetch_source", lambda url: (
         "#EXTINF:-1, Mega (1) [CL]\nhttps://mirror.test/mega.m3u8\n"
         '#EXTINF:-1 tvg-id="MegaTV.pe@SD", Mega TV\nhttps://pe.test/mega.m3u8\n'
+        "#EXTINF:-1, Meganoticias Ahora (1080p)\nhttps://news.test/live.m3u8\n"
     ))
     config = {
         "sources": [{"name": "s", "url": "u"}],
@@ -72,3 +73,10 @@ def test_mega_con_programacion(playlist):
 
     assert 'tvg-id="0105" group-title="Chile", Mega (288p)' in text
     assert "cl-mega\"" not in text
+
+
+@pytest.mark.scenario("Meganoticias con programación")
+def test_meganoticias_con_programacion(playlist):
+    text = (playlist / "playlist.m3u").read_text()
+
+    assert 'tvg-id="0208" group-title="Chile", Meganoticias Ahora (1080p)' in text
