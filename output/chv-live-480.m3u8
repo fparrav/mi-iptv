@@ -1,3 +1,3 @@
 #EXTM3U
 #EXT-X-STREAM-INF:BANDWIDTH=2019006,RESOLUTION=854x480
-https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/21599609-68b9-4b2a-9631-f5edb8e6f4d2:DLS/variant/c982043b06e9e16da9da96377f8df7b3/bandwidth/2019006.m3u8
+https://dai.google.com/linear/hls/pa/event/R6cwOFyHQXaW6-kMcfWYKA/stream/480c07ec-ea7f-414d-95bf-994b89f8e7ec:TUL/variant/c982043b06e9e16da9da96377f8df7b3/bandwidth/2019006.m3u8
