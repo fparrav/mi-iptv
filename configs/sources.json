@@ -1,5 +1,5 @@
 {
-  "drop_source_entries_for": ["0104", "0105", "0106", "0107"],
+  "drop_source_entries_for": ["0104", "0105", "0106", "0107", "cl-tvn-24horas"],
   "sources": [
     {
       "name": "alpox-json-teles",
@@ -55,7 +55,7 @@
     {
       "name": "24h-live",
       "type": "mdstrm_live",
-      "enabled": true,
+      "enabled": false,
       "page": "https://www.24horas.cl/envivo",
       "stream_id": "689ba606ecfe7915e1f8f741",
       "wrapper": "24h-live",
