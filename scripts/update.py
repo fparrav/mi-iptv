@@ -378,6 +378,17 @@ def drop_mirrors_of_own_channels(channels: list["Channel"]) -> list["Channel"]:
     return [ch for ch in channels if ch.is_dynamic or (ch.tvg_id, ch.name) not in own]
 
 
+def drop_redundant_source_entries(channels: list["Channel"], canonical_ids: set) -> list["Channel"]:
+    """Drop fetched-source entries for channels whose live signal is already served by
+    own dynamic wrappers (URLs under TVN_PAGES_BASE). Own entries are always kept."""
+    if not canonical_ids:
+        return channels
+    return [
+        ch for ch in channels
+        if not (ch.tvg_id in canonical_ids and not ch.url.startswith(TVN_PAGES_BASE))
+    ]
+
+
 def fetch_megamedia_live(meta: dict, out_dir: Optional[Path] = None) -> list["Channel"]:
     out_dir = out_dir or Path(__file__).parent.parent / "output"
     name, video = meta["tvg_name"], meta["video_id"]
@@ -935,6 +946,10 @@ def main():
     if any(ch.tvg_id == "0105" and ch.is_dynamic and "/mega-live-" in ch.url
            for ch in filtered):
         filtered = [ch for ch in filtered if ch.tvg_id != "0105" or ch.is_dynamic]
+
+    filtered = drop_redundant_source_entries(
+        filtered, set(config.get("drop_source_entries_for", []))
+    )
 
     filtered = drop_mirrors_of_own_channels(filtered)
 

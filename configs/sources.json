@@ -1,4 +1,5 @@
 {
+  "drop_source_entries_for": ["0104", "0105", "0106", "0107"],
   "sources": [
     {
       "name": "alpox-json-teles",
