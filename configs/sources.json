@@ -53,6 +53,17 @@
   ],
   "dynamic_streams": [
     {
+      "name": "24h-live",
+      "type": "mdstrm_live",
+      "enabled": true,
+      "page": "https://www.24horas.cl/envivo",
+      "stream_id": "689ba606ecfe7915e1f8f741",
+      "wrapper": "24h-live",
+      "tvg_id": "cl-tvn-24horas",
+      "tvg_name": "TVN 24 Horas",
+      "tvg_logo": "https://cdn.m3u.cl/logo/448_TVN_24_Horas.png"
+    },
+    {
       "name": "mega2-live",
       "type": "megamedia_live",
       "origin": "https://www.mega.cl",

@@ -378,6 +378,57 @@ def drop_mirrors_of_own_channels(channels: list["Channel"]) -> list["Channel"]:
     return [ch for ch in channels if ch.is_dynamic or (ch.tvg_id, ch.name) not in own]
 
 
+def fetch_mdstrm_live(meta: dict, out_dir: Optional[Path] = None) -> list["Channel"]:
+    out_dir = out_dir or Path(__file__).parent.parent / "output"
+    name = meta["tvg_name"]
+    page = meta.get("page", "https://www.24horas.cl/envivo")
+    headers = {"User-Agent": UA_BROWSER, "Referer": f"{page}/"}
+    stream_id = meta.get("stream_id", "")
+    try:
+        page_resp = requests.get(page, timeout=15, headers=headers)
+        page_resp.raise_for_status()
+        scraped = re.search(r"live-stream-playlist/([0-9a-f]{24})", page_resp.text)
+        if scraped:
+            stream_id = scraped.group(1)
+        master_resp = requests.get(
+            f"https://mdstrm.com/live-stream-playlist/{stream_id}.m3u8",
+            timeout=15,
+            headers=headers,
+        )
+        master_resp.raise_for_status()
+    except requests.RequestException as e:
+        print(f"   [WARN] {name} mdstrm live failed: {e}")
+        return []
+
+    lines = [l.strip() for l in master_resp.text.splitlines()]
+    variants = []
+    for info, uri in zip(lines, lines[1:]):
+        res = re.search(r"RESOLUTION=\d+x(\d+)", info)
+        if info.startswith("#EXT-X-STREAM-INF:") and res:
+            variants.append((res[1], info, tvn_proxy_url(urljoin(master_resp.url, uri))))
+    if not variants:
+        print(f"   [WARN] {name}: no variants in mdstrm master")
+        return []
+
+    stem = meta["wrapper"]
+    entries = [(name, stem, variants)]
+    entries += [(f"{name} ({h}p)", f"{stem}-{h}", [(h, info, url)]) for h, info, url in variants]
+    channels = []
+    for title, wstem, chosen in entries:
+        body = "".join(f"{info}\n{url}\n" for _, info, url in chosen)
+        (out_dir / f"{wstem}.m3u8").write_text(f"#EXTM3U\n{body}")
+        channels.append(Channel(
+            name=title,
+            tvg_id=meta.get("tvg_id", ""),
+            tvg_name=name,
+            tvg_logo=meta.get("tvg_logo", ""),
+            group_title=meta.get("group_title", "Chile"),
+            country=meta.get("country", "CL"),
+            url=f"{TVN_PAGES_BASE}/{wstem}.m3u8",
+        ))
+    return channels
+
+
 def drop_redundant_source_entries(channels: list["Channel"], canonical_ids: set) -> list["Channel"]:
     if not canonical_ids:
         return channels
@@ -462,6 +513,7 @@ def group_foreign_by_country(channels: list["Channel"], word: str) -> None:
 DYNAMIC_STREAM_FETCHERS = {
     "hls_variants": fetch_hls_variants,
     "megamedia_live": fetch_megamedia_live,
+    "mdstrm_live": fetch_mdstrm_live,
     "tvn_live": fetch_tvn_live,
     "rudo_live": fetch_rudo_live,
     "yt_live": fetch_yt_live,

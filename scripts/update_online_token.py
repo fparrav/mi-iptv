@@ -12,6 +12,7 @@ from update import (
     fetch_rudo_live,
     fetch_yt_live,
     fetch_megamedia_live,
+    fetch_mdstrm_live,
     load_sources,
     UA_BROWSER,
     TVN_WRAPPERS,
@@ -171,6 +172,13 @@ def main() -> int:
         )
         apply_wrappers(mega)
         print(f"[ok]   Mega ({len(mega)})")
+
+        for source in load_sources(str(REPO_ROOT / "configs" / "sources.json"))["dynamic_streams"]:
+            if source["type"] != "mdstrm_live" or not source.get("enabled", True):
+                continue
+            chans = fetch_mdstrm_live(source)
+            changed = changed or bool(chans)
+            print(f"[ok]   {source['tvg_name']} ({len(chans)} entradas)")
 
         m = re.search(r"#EXTINF:-1 [^\n]*, CNN Chile\n(https://[^\s\"']+)", text)
         if m:
