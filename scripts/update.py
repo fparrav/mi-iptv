@@ -379,8 +379,6 @@ def drop_mirrors_of_own_channels(channels: list["Channel"]) -> list["Channel"]:
 
 
 def drop_redundant_source_entries(channels: list["Channel"], canonical_ids: set) -> list["Channel"]:
-    """Drop fetched-source entries for channels whose live signal is already served by
-    own dynamic wrappers (URLs under TVN_PAGES_BASE). Own entries are always kept."""
     if not canonical_ids:
         return channels
     return [
