@@ -44,7 +44,8 @@ Single-script pipeline in `scripts/update.py`:
 | alpox-json-teles | github.com/Alplox/json-teles | 1 |
 | m3u.cl | m3u.cl/lista/CL.m3u (incluye `tvg-id` numéricos propios) | 2 |
 | televito-tdt | github.com/Televito/TDT-Mundo | 3 |
-| iptv-org-cl | iptv-org.github.io/iptv/countries/cl.m3u (81 canales con `tvg-id` estandarizados) | 4 |
+| iptv-org-cl | iptv-org.github.io/iptv/countries/cl.m3u (224 canales con `tvg-id` estandarizados) | 4 |
+| iptv-org-spa | iptv-org.github.io/iptv/languages/spa.m3u (canales en español de todo el mundo) | 5 |
 
 ### Deduplicación
 

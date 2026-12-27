@@ -14,11 +14,13 @@ Lista IPTV personalizada agregada de fuentes públicas, con enfoque en canales c
 
 La lista generada se encuentra en:
 - **Local (red):** `http://iptv/playlist.m3u` (A record + Traefik)
-- **Remote:** `https://fparrav.github.io/mi-iptv/playlist.m3u`
+- **Remote:** `https://fparrav.github.io/mi-iptv/output/playlist.m3u`
 
 ## Actualización automática
 
-El playlist se actualiza cada 24 horas vía GitHub Actions (cron diario a medianoche UTC). También puede dispararse manualmente desde la pestaña **Actions** de GitHub.
+El playlist se regenera a diario (07:05 America/Santiago) mediante cron en rpi1. No se ejecuta en GitHub Actions: m3u.cl responde 403 a las IPs de Actions.
+
+Las URLs de los canales en vivo (TVN, CHV, Canal 13, Mega, Mega 2, Meganoticias y Megatiempo) expiran en horas, así que el cron las refresca cada 15 minutos y las fija en archivos wrapper estables dentro de `output/` (p. ej. `tvn-live.m3u8`, `mega-live-1080.m3u8`): el player solo ve URLs estables. El refresco lo hacen rpi1 y un servidor Oracle (fptraccar) en paralelo; rpi2 hace de respaldo si ninguno publica.
 
 ## Configuración local
 
@@ -26,6 +28,8 @@ El playlist se actualiza cada 24 horas vía GitHub Actions (cron diario a median
 pip install -r requirements.txt
 python scripts/update.py
 ```
+
+El pipeline descarga las fuentes habilitadas de `configs/sources.json`, deduplica por URL, descarta entradas placeholder y streams muertos, y filtra por país (`default_country`, hoy `CL` más canales sin país).
 
 ## Agregar fuentes
 
