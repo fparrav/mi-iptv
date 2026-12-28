@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+if ! git config user.email >/dev/null; then
+    host="$(hostname -s)"
+    export GIT_AUTHOR_NAME="IPTV Pipeline ($host)" GIT_AUTHOR_EMAIL="iptv-pipeline@$host"
+    export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+fi
 TAG="[$(hostname -s 2>/dev/null || echo cron)]"
 
 for attempt in 1 2; do

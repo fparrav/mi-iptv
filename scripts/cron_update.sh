@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if ! git config user.email >/dev/null; then
+    host="$(hostname -s)"
+    export GIT_AUTHOR_NAME="IPTV Pipeline ($host)" GIT_AUTHOR_EMAIL="iptv-pipeline@$host"
+    export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+fi
+
 for attempt in 1 2; do
     git fetch -q origin
     git reset -q --hard origin/main
