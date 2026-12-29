@@ -12,7 +12,7 @@ for attempt in 1 2; do
     git fetch -q origin
     git reset -q --hard origin/main
 
-    .venv/bin/python scripts/update.py
+    "${PYTHON:-.venv/bin/python}" scripts/update.py
 
     if git diff --quiet -- output/playlist.m3u 'output/*live*.m3u8'; then
         echo "[ok] playlist sin cambios — nada que pushear"
@@ -20,7 +20,7 @@ for attempt in 1 2; do
     fi
 
     git add output/playlist.m3u 'output/*live*.m3u8'
-    git commit -q -m "chore: update IPTV playlist [rpi1]"
+    git commit -q -m "chore: update IPTV playlist [$(hostname -s)]"
     if git push -q origin main; then
         echo "[ok] playlist actualizada y pusheada"
         exit 0

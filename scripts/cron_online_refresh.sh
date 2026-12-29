@@ -13,7 +13,7 @@ for attempt in 1 2; do
     git fetch -q origin
     git reset -q --hard origin/main
 
-    if .venv/bin/python scripts/update_online_token.py "$@"; then
+    if "${PYTHON:-.venv/bin/python}" scripts/update_online_token.py "$@"; then
         echo "[ok] URLs en vivo válidas — sin cambios"
         exit 0
     fi
