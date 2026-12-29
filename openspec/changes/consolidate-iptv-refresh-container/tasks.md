@@ -5,9 +5,9 @@
 
 ## 2. Contenedor (este repo)
 
-- [ ] 2.1 Prueba en `tests/verify/` y entrypoint: intervalo de 15 min, diario 07:05, sin solapamiento. Verificar con la suite
-- [ ] 2.2 Prueba y comprobación de IP de salida antes de publicar (escenario "Túnel caído")
-- [ ] 2.3 `cron_online_refresh.sh` y `cron_update.sh` aceptan el intérprete del contenedor y `cron_update.sh` etiqueta con el nombre de la máquina. Verificar con la suite
+- [x] 2.1 Prueba en `tests/verify/` y entrypoint: intervalo de 15 min, diario 07:05, sin solapamiento. Verificar con la suite
+- [x] 2.2 Prueba y comprobación de IP de salida antes de publicar (escenario "Túnel caído")
+- [x] 2.3 `cron_online_refresh.sh` y `cron_update.sh` aceptan el intérprete del contenedor y `cron_update.sh` etiqueta con el nombre de la máquina. Verificar con la suite
 - [ ] 2.4 `Dockerfile` (Python, git, openssh-client, dependencias, UID 10001). Verificar construyendo en fptraccar y ejecutando un ciclo sin push
 
 ## 3. Stack y aviso
