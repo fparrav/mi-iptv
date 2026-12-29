@@ -19,9 +19,9 @@ Medido el 2026-12-28 en fptraccar (x86_64, 2 núcleos, 956 MB de RAM, unos 350 M
 3. **Comprobación antes de publicar:** la IP de salida en 443 debe ser distinta de la IP pública de Oracle.
 4. **Imagen construida en cada nodo** desde este repo (sin registro ni CI). El código se actualiza en ejecución con `git reset --hard origin/main`, como hoy.
 5. **Planificación con un bucle en el entrypoint:** refresco cada 15 minutos; regeneración completa a las 07:05 America/Santiago. Nunca dos ejecuciones a la vez.
-6. **Clave de despliegue como secret del Swarm**, legible solo por el UID 10001, con las host keys de GitHub fijadas. Git usa SSH 22, que sale por `ens3`.
+6. **Clave de despliegue como secret del Swarm**, legible solo por el UID 10001, con las host keys de GitHub fijadas. Git usa SSH sobre 443 (el puerto 22 es inestable desde rpi1), así que en fptraccar sale por el túnel.
 7. **Aviso con un monitor push de Uptime Kuma** (rpi1), llamado tras cada ciclo correcto. Cubre también una máquina apagada o un túnel caído.
-8. **fptraccar preferente.** El Swarm no admite preferir un nodo (`preferences` solo reparte). El servicio lleva la restricción `node.hostname == fptraccar` y un temporizador en rpi1, cada minuto, la quita si el nodo no está `Ready` y la repone cuando vuelve. Basta un manager: si cae rpi1, el contenedor de fptraccar sigue corriendo. Descartada una VIP con keepalived: VRRP mueve una IP dentro de una misma red, no hacia Oracle por un túnel enrutado, y este contenedor no recibe conexiones.
+8. **fptraccar preferente.** El servicio vive en un stack aparte (`iptv`), para desplegarlo sin reiniciar los demás. El Swarm no admite preferir un nodo (`preferences` solo reparte). El servicio lleva la restricción `node.hostname == fptraccar` y un temporizador en rpi1, cada minuto, la quita si el nodo no está `Ready` y la repone cuando vuelve. Basta un manager: si cae rpi1, el contenedor de fptraccar sigue corriendo. Descartada una VIP con keepalived: VRRP mueve una IP dentro de una misma red, no hacia Oracle por un túnel enrutado, y este contenedor no recibe conexiones.
 9. **En las Raspberry** la misma imagen (construida en cada nodo: amd64, arm64 y arm/v7) sale directo por la IP de la casa; no necesita reglas de ruta.
 10. **Una sola réplica.** Sin alta disponibilidad activa: si el contenedor o el nodo caen, el Swarm lo recrea, con unos minutos sin refresco. Dos réplicas publicarían lo mismo y chocarían en el push. Si solo cae el túnel, el contenedor que queda vivo en fptraccar no publica (decisión 3), así que no compite con su reemplazo.
 
@@ -31,6 +31,8 @@ Medido el 2026-12-28 en fptraccar (x86_64, 2 núcleos, 956 MB de RAM, unos 350 M
 - Poca RAM, compartida con Traccar → límite de 256 MB al contenedor y observación antes de retirar los cron.
 - Un canal nuevo en otro puerto que solo responda desde casa se descartaría → agregar el puerto en la regla del UDM y en `iptv-egress.service`.
 - El UDM permite esos puertos a cualquier proceso de fptraccar que use el origen `10.99.0.1` → aceptado.
+
+- El DNS de la casa (NextDNS) bloquea `api.ipify.org` y otros servicios de consulta de IP: en las Raspberry el control de salida falla y no publican hasta permitirlo o cambiar el servicio.
 
 ## Migration Plan
 
