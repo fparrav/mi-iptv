@@ -32,7 +32,7 @@ Medido el 2026-12-28 en fptraccar (x86_64, 2 núcleos, 956 MB de RAM, unos 350 M
 - Un canal nuevo en otro puerto que solo responda desde casa se descartaría → agregar el puerto en la regla del UDM y en `iptv-egress.service`.
 - El UDM permite esos puertos a cualquier proceso de fptraccar que use el origen `10.99.0.1` → aceptado.
 
-- El DNS de la casa (NextDNS) bloquea `api.ipify.org` y otros servicios de consulta de IP: en las Raspberry el control de salida falla y no publican hasta permitirlo o cambiar el servicio.
+- El DNS de la casa (NextDNS) bloquea por lista (`HaGeZi - Multi ULTIMATE`) los servicios de consulta de IP → `api.ipify.org` está en la lista de permitidos del perfil `Default`; sin esa excepción las Raspberry no publican.
 
 ## Migration Plan
 

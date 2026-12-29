@@ -13,7 +13,7 @@
 ## 3. Stack y aviso
 
 - [x] 3.1 Servicio en `iptv-stack.yml` de `rpi-stack` (stack `iptv`): red del host, una réplica con reinicio automático, preferencia por fptraccar, secret de la clave, límite de 256 MB. Verificar que queda 1/1 y que se recrea al matar el contenedor
-- [ ] 3.2 Imagen construida en rpi1 y rpi2, y temporizador en rpi1 para la preferencia. Verificar apagando Docker en fptraccar: el contenedor pasa a una Raspberry, publica y regresa al encenderlo
+- [x] 3.2 Imagen construida en rpi1 y rpi2, y temporizador en rpi1 para la preferencia. Verificar apagando Docker en fptraccar: el contenedor pasa a una Raspberry, publica y regresa al encenderlo
 - [ ] 3.3 Monitor push en Uptime Kuma (45 min) y política UDM de `10.99.0.1` al puerto de Kuma en rpi1. Verificar deteniendo el servicio y recibiendo el aviso
 
 ## 4. Corte
