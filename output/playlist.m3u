@@ -409,7 +409,7 @@ https://v2.tustreaming.cl/clicktv/index.m3u8?PlaylistM3UCL
 https://tv.arkeo.cl:1936/clubtv/clubtv/playlist.m3u8
 
 #EXTINF:-1 tvg-id="c169c19a85d439a6" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/04/Logo_cnnchile.png" group-title="Chile", CNN Chile
-https://manifest.googlevideo.com/api/manifest/hls_playlist/expire/1798819675/ei/-3o3a7WyDdvO1PIPivTKsQc/ip/209.23.46.4/id/IULChx7GTPY.1/itag/300/source/yt_live_broadcast/requiressl/yes/ratebypass/yes/live/1/sgoap/gir%3Dyes%3Bitag%3D140/sgovp/gir%3Dyes%3Bitag%3D298/rqh/1/hls_chunk_host/rr1---sn-5opm-up5e.googlevideo.com/xpc/EgVo2aDSNQ%3D%3D/playlist_duration/30/manifest_duration/30/ss/1/ssa/1/bui/AZIlyChrc63th-XAZ0RIHS5Ia8K3TAhuXKNEVutosTiwDupFaJaXyn22vxXnuwXu4h4ylo6yiKY2erej/spc/nfZ8ZtqPMxE0TsxhxUj7oMFtdBF4yiiUZBxbmNwvKORCWUm_e09YTa4gfLDI/vprv/1/reg/0/playlist_type/DVR/initcwndbps/2278125/met/1798798076,/mh/XI/mm/44/mn/sn-5opm-up5e/ms/lva/mv/m/mvi/1/pl/24/rms/lva,lva/dover/11/pacing/0/epbp/1/rwd/1/keepalive/yes/fexp/51565115,52227522,52338435/mt/1798797638/sparams/expire,ei,ip,id,itag,source,requiressl,ratebypass,live,sgoap,sgovp,rqh,xpc,playlist_duration,manifest_duration,ss,ssa,bui,spc,vprv,reg,playlist_type/sig/AE0s2JYwRQIgMP5W37IUhPfpXBOmKyOW9sHrTpoiVQ9v2RuHprRcs6YCIQCuwZhKfKccjcDj9PrnnTBP0r0JXGYYbiPFwT-W0u9RDw%3D%3D/lsparams/hls_chunk_host,initcwndbps,met,mh,mm,mn,ms,mv,mvi,pl,rms/lsig/APaTxxMwRQIgL8SsBZVTbXLZhWYadOKg1TX5stEVXPtb_ms_d3DwUZwCIQDmvwKupgFVTVxNNTiXkBJYXGI9DEeoCZUGNEYbreWaKw%3D%3D/playlist/index.m3u8
+https://manifest.googlevideo.com/api/manifest/hls_playlist/expire/1798820382/ei/vn03a-bwINiiobIPzsS6oA4/ip/186.10.136.250/id/IULChx7GTPY.1/itag/300/source/yt_live_broadcast/requiressl/yes/ratebypass/yes/live/1/sgoap/gir%3Dyes%3Bitag%3D140/sgovp/gir%3Dyes%3Bitag%3D298/rqh/1/hls_chunk_host/rr6---sn-xouxa-njar.googlevideo.com/xpc/EgVo2aDSNQ%3D%3D/playlist_duration/30/manifest_duration/30/ss/1/ssa/1/bui/AZIlyCj79sGtvTNdtNNgUJ_ggM-R542G45fsQEYvGbV3JaHBUpFUY2h8Pi38MX4RYkpVn5Aa6I4QVXHV/spc/nfZ8ZmLq86dsqUE5q7gArhoFTRMk3vkV05MWmJ6oeUPdoBheQ0SN9C8ulT5S/vprv/1/reg/0/playlist_type/DVR/initcwndbps/2226250/met/1798798783,/mh/XI/mm/44/mn/sn-xouxa-njar/ms/lva/mv/m/mvi/6/pl/24/rms/lva,lva/dover/11/pacing/0/epbp/1/keepalive/yes/fexp/51565115/mt/1798798355/sparams/expire,ei,ip,id,itag,source,requiressl,ratebypass,live,sgoap,sgovp,rqh,xpc,playlist_duration,manifest_duration,ss,ssa,bui,spc,vprv,reg,playlist_type/sig/AE0s2JYwRQIhAMLK191O8rWZu3CHibADEVWcPGPXSpFpv908xqUvqGrOAiB7EzZKJZs4GQrFJ-3dxZhnhWWVCVGd6goIxF-cIlcjqw%3D%3D/lsparams/hls_chunk_host,initcwndbps,met,mh,mm,mn,ms,mv,mvi,pl,rms/lsig/APaTxxMwRAIgPh45NA5xf6c9jAhiQ25QHhusW8ypkqQ6RfHCxdv1nyUCIFYlXV4ISE0q3h5un-uOTBK1dSB1pATNomlwRw_OQRCO/playlist/index.m3u8
 
 #EXTINF:-1 tvg-id="ComedyCentralLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Comedy_Central_2018.svg/960px-Comedy_Central_2018.svg.png" group-title="Chile", Comedy Central Latin America (1080p)
 http://38.250.174.39:8199/play/a01d/index.m3u8
@@ -1436,6 +1436,9 @@ https://play.video.serverroom.net/server-xjhz5t/livestream/playlist.m3u8?Playlis
 
 #EXTINF:-1 tvg-id="1664" tvg-logo="https://cdn.m3u.cl/logo/1664_Zona_Sur_TV.png" group-title="Chile", Zona Sur TV ✪ | CL
 https://zonasurtv.camdvr.org/memfs/13151f31-e7bc-4c6f-ad9a-627831620867.m3u8?PlaylistM3UCL
+
+#EXTINF:-1 tvg-id="1617" tvg-logo="https://cdn.m3u.cl/logo/1617_Zoom_Tecnologico_Plus.png" group-title="Chile", Zoom Tecnologico Plus ✪ | CL
+https://vivo.cdnvid.com/zoomtecnologico.m3u8?PlaylistM3UCL
 
 #EXTINF:-1 tvg-id="MacGyver.us@LatAm" tvg-logo="https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png" group-title="Classic", MacGyver LatAm
 https://jmp2.uk/plu-63eb95baa99571000898a078.m3u8
